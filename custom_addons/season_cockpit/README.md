@@ -124,3 +124,24 @@ reliability drops.
 ```
 odoo-bin -c odoo.conf -d <db> -u season_cockpit --test-enable --test-tags season_cockpit --stop-after-init
 ```
+
+## Weekly summary by email (n8n)
+
+Odoo prepares the whole email (recipients, French subject, HTML and text body)
+and POSTs it as JSON to an n8n webhook; n8n only sends it.
+
+* **Button** "Envoyer le résumé maintenant": dashboard header and settings (administrators).
+* **Every week** (optional): switch on "Send every week automatically"; an hourly
+  job sends once on the digest day from the digest time (shop time).
+* **Settings**: users to notify (they need an email address), language,
+  n8n webhook URL, optional secret sent in the `X-Season-Cockpit-Token` header.
+  The URL and secret are typed in Odoo by the administrator, never in the code.
+* **n8n workflow**: import `tools/n8n/season_cockpit_digest.json`
+  (Webhook → Send Email → Respond to Webhook). In n8n: create a *Header Auth*
+  credential (name `X-Season-Cockpit-Token`, value = the secret) for the Webhook
+  node, an SMTP credential and a sender address for the Send Email node, then
+  activate the workflow and copy its **production** URL into the Odoo settings.
+* **Tested**: Odoo side with automated tests (HTTP call replaced by a fake) and
+  end to end with a local fake server. **Not tested with a real n8n** (not
+  installed on the development machine): the workflow file is a starting point
+  and node versions may need adjusting in your n8n version.

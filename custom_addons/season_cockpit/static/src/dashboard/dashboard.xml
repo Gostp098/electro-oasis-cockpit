@@ -35,6 +35,8 @@
                     </div>
                     <div class="ms-auto d-flex gap-2">
                         <button class="btn btn-secondary" t-on-click="() => this.load()"><i class="fa fa-refresh"/> Refresh</button>
+                        <button t-if="d.is_admin" class="btn btn-secondary" t-att-disabled="state.busy"
+                                t-on-click="() => this.sendDigest()"><i class="fa fa-envelope"/> Send the summary now</button>
                         <button t-if="d.is_admin" class="btn btn-primary" t-att-disabled="state.busy"
                                 t-on-click="() => this.recalculate()"><i class="fa fa-cogs"/> Recalculate now</button>
                     </div>

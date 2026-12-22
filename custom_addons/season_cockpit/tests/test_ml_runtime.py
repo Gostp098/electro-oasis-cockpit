@@ -88,6 +88,8 @@ class TestMLSwitch(TransactionCase):
         cls.env["ir.config_parameter"].sudo().set_param("ir_attachment.location", "db")
         cls.admin = new_test_user(cls.env, "sc_ml_admin", groups="base.group_user,season_cockpit.group_admin")
         cls.owner = new_test_user(cls.env, "sc_ml_owner", groups="base.group_user,season_cockpit.group_owner")
+        # start from rules whatever the shop chose (rolled back at the end)
+        cls.settings.write({"sales_mode": "rules", "delay_mode": "rules"})
 
     def test_switch_needs_a_model_and_only_admin_trains(self):
         self.Model.search([]).unlink()

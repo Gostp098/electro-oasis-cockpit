@@ -4,6 +4,7 @@ import { Component, onWillStart, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
+import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 
 export class SeasonCockpitDashboard extends Component {
     static template = "season_cockpit.Dashboard";
@@ -12,6 +13,7 @@ export class SeasonCockpitDashboard extends Component {
     setup() {
         this.orm = useService("orm");
         this.action = useService("action");
+        this.dialog = useService("dialog");
         this.state = useState({ data: null, busy: false });
         onWillStart(() => this.load());
     }
@@ -52,6 +54,23 @@ export class SeasonCockpitDashboard extends Component {
         } finally {
             this.state.busy = false;
         }
+    }
+
+    sendDigest() {
+        this.dialog.add(ConfirmationDialog, {
+            title: _t("Send the summary now"),
+            body: _t("Send the summary to the users to notify now?"),
+            confirm: async () => {
+                this.state.busy = true;
+                try {
+                    const action = await this.orm.call("season.cockpit.digest", "action_send_now", []);
+                    await this.action.doAction(action);
+                } finally {
+                    this.state.busy = false;
+                }
+            },
+            cancel: () => {},
+        });
     }
 
     mlTitle(ready) {

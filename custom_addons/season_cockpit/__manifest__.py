@@ -1,7 +1,7 @@
 {
     "name": "Season Cockpit",
     "summary": "Stock-out, order-by, dead-stock and supplier alerts for a seasonal shop",
-    "version": "17.0.0.5.0",
+    "version": "17.0.0.6.0",
     "category": "Inventory/Inventory",
     "author": "Electro Oasis (PFE)",
     "license": "LGPL-3",

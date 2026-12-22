@@ -43,6 +43,16 @@ class SeasonCockpitSettings(models.Model):
     lang = fields.Selection("_lang_get", string="Language", default=lambda self: self._default_lang())
     digest_weekday = fields.Selection(WEEKDAYS, string="Digest day", default="0")
     digest_time = fields.Float("Digest time", default=8.0)
+    digest_webhook_url = fields.Char("n8n webhook URL", groups="season_cockpit.group_admin",
+                                     help="Production URL of the n8n Webhook node, e.g. http://localhost:5678/webhook/season-cockpit-digest")
+    digest_token = fields.Char("Webhook secret (optional)", groups="season_cockpit.group_admin",
+                               help="Sent in the X-Season-Cockpit-Token header. Type the same value in the n8n Webhook node "
+                                    "(Header Auth). Leave empty if the webhook has no authentication.")
+    digest_auto = fields.Boolean("Send every week automatically", default=False,
+                                 help="On the digest day, from the digest time (shop time). Off: only the button sends.")
+    digest_last_sent = fields.Datetime("Last summary attempt", readonly=True)
+    digest_last_ok = fields.Boolean("Last summary sent", readonly=True)
+    digest_last_status = fields.Char("Last summary result", readonly=True)
     sales_mode = fields.Selection([("rules", "Rules"), ("ml", "ML")], string="Expected sales", default="rules",
                                   required=True,
                                   help="ML is used only for products with enough history; the others stay on rules.")
@@ -137,6 +147,9 @@ class SeasonCockpitSettings(models.Model):
                                             n=rec.ml_min_months, have=rec.ml_months))
                 if not self.env["season.cockpit.ml.model"]._latest(kind):
                     raise ValidationError(_("Train the models first (no model for %s).", label))
+
+    def action_send_digest(self):
+        return self.env["season.cockpit.digest"].action_send_now()
 
     def action_train_ml(self):
         return self.env["season.cockpit.ml.model"].action_train()

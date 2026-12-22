@@ -46,11 +46,21 @@
                         </group>
                     </group>
                     <group>
-                        <group string="Notifications (stored only, nothing is sent yet)">
+                        <group string="Weekly summary (n8n)">
                             <field name="notify_user_ids" widget="many2many_tags"/>
                             <field name="lang"/>
-                            <field name="digest_weekday"/>
-                            <field name="digest_time" widget="float_time"/>
+                            <field name="digest_webhook_url" placeholder="http://localhost:5678/webhook/season-cockpit-digest"/>
+                            <field name="digest_token" password="True"/>
+                            <field name="digest_auto"/>
+                            <field name="digest_weekday" invisible="not digest_auto"/>
+                            <field name="digest_time" widget="float_time" invisible="not digest_auto"/>
+                            <field name="digest_last_sent"/>
+                            <field name="digest_last_status" decoration-danger="not digest_last_ok"
+                                   decoration-success="digest_last_ok"/>
+                            <field name="digest_last_ok" invisible="1"/>
+                            <button name="action_send_digest" type="object" string="Send the summary now"
+                                    class="btn-secondary" colspan="2"
+                                    confirm="Send the summary to the users to notify now?"/>
                         </group>
                         <group string="Machine learning">
                             <field name="ml_min_months"/>
