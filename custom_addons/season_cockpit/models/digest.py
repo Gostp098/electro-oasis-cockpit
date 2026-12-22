@@ -161,13 +161,23 @@ class SeasonCockpitDigest(models.AbstractModel):
         payload = self._build()
         if not payload["recipients"]:
             raise UserError(_("Choose at least one user to notify who has an email address (Season Cockpit settings)."))
-        headers = {TOKEN_HEADER: settings.digest_token} if settings.digest_token else {}
+        token = (settings.digest_token or "").strip()
+        headers = {TOKEN_HEADER: token} if token else {}
         try:
             resp = requests.post(url, json=payload, headers=headers, timeout=TIMEOUT)
         except requests.RequestException as e:
             self._log(settings, False, _("n8n could not be reached: %s", e.__class__.__name__))
             raise UserError(_("n8n could not be reached (%(err)s). Check that n8n is running and the URL is right.",
                               err=e.__class__.__name__)) from e
+        if resp.status_code in (401, 403):
+            self._log(settings, False, _("n8n answered HTTP %s", resp.status_code))
+            raise UserError(_("n8n refused the webhook secret (HTTP %(code)s). The secret in Season Cockpit settings "
+                              "must be exactly the value of the Header Auth credential of the n8n Webhook node.",
+                              code=resp.status_code))
+        if resp.status_code == 404:
+            self._log(settings, False, _("n8n answered HTTP %s", resp.status_code))
+            raise UserError(_("n8n does not know this URL (HTTP 404). Use the Production URL (/webhook/, not "
+                              "/webhook-test/) and publish the workflow."))
         if resp.status_code >= 300:
             self._log(settings, False, _("n8n answered HTTP %s", resp.status_code))
             raise UserError(_("n8n answered with an error (HTTP %(code)s). Check that the workflow is active.",

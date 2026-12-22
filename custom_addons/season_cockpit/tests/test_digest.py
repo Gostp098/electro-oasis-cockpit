@@ -30,7 +30,9 @@ class TestDigest(TransactionCase):
                                   email="sc_dg_owner@example.com")
         cls.settings = cls.env["season.cockpit.settings"]._get()
         cls.settings.write({"notify_user_ids": [(6, 0, cls.owner.ids)], "digest_webhook_url": URL,
-                            "digest_token": "test-token", "digest_auto": False, "lang": "fr_FR"})
+                            "digest_token": "test-token", "digest_auto": False, "lang": "fr_FR",
+                            # forget the shop's real sending history (rolled back at the end)
+                            "digest_last_sent": False, "digest_last_ok": False, "digest_last_status": False})
         cls.Digest = cls.env["season.cockpit.digest"]
 
     def test_send_now(self):
@@ -49,8 +51,10 @@ class TestDigest(TransactionCase):
         self.assertTrue(self.settings.digest_last_ok)
 
     def test_errors_are_explained(self):
-        with patch(POST, return_value=FakeResponse(404)), self.assertRaises(UserError):
-            self.Digest.with_user(self.admin).action_send_now()
+        for status, words in ((404, "/webhook-test/"), (403, "secret"), (500, "500")):
+            with patch(POST, return_value=FakeResponse(status)), self.assertRaises(UserError) as err:
+                self.Digest.with_user(self.admin).action_send_now()
+            self.assertIn(words, str(err.exception))
         with patch(POST, side_effect=requests.ConnectionError()), self.assertRaises(UserError):
             self.Digest.with_user(self.admin).action_send_now()
         with self.assertRaises(AccessError):

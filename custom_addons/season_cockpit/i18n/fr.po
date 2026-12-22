@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 17.0-20260930\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 19:15+0000\n"
-"PO-Revision-Date: 2026-12-22 19:15+0000\n"
+"POT-Creation-Date: 2026-12-22 19:46+0000\n"
+"PO-Revision-Date: 2026-12-22 19:46+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -2243,6 +2243,8 @@ msgstr "estimations manquantes"
 #. module: season_cockpit
 #. odoo-python
 #: code:addons/season_cockpit/models/digest.py:0
+#: code:addons/season_cockpit/models/digest.py:0
+#: code:addons/season_cockpit/models/digest.py:0
 #, python-format
 msgid "n8n answered HTTP %s"
 msgstr "n8n a répondu HTTP %s"
@@ -2271,6 +2273,25 @@ msgstr "n8n est injoignable (%(err)s). Vérifiez que n8n est lancé et que l'URL
 #, python-format
 msgid "n8n could not be reached: %s"
 msgstr "n8n injoignable : %s"
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/digest.py:0
+#, python-format
+msgid ""
+"n8n does not know this URL (HTTP 404). Use the Production URL (/webhook/, "
+"not /webhook-test/) and publish the workflow."
+msgstr "n8n ne connaît pas cette URL (HTTP 404). Utilisez l'URL de production (/webhook/, pas /webhook-test/) et publiez le workflow."
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/digest.py:0
+#, python-format
+msgid ""
+"n8n refused the webhook secret (HTTP %(code)s). The secret in Season Cockpit"
+" settings must be exactly the value of the Header Auth credential of the n8n"
+" Webhook node."
+msgstr "n8n a refusé le secret du webhook (HTTP %(code)s). Le secret des paramètres Season Cockpit doit être exactement la valeur de l'identifiant Header Auth du nœud Webhook de n8n."
 
 #. module: season_cockpit
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_settings__digest_webhook_url

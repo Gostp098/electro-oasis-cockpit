@@ -141,7 +141,11 @@ and POSTs it as JSON to an n8n webhook; n8n only sends it.
   credential (name `X-Season-Cockpit-Token`, value = the secret) for the Webhook
   node, an SMTP credential and a sender address for the Send Email node, then
   activate the workflow and copy its **production** URL into the Odoo settings.
+* **n8n in Docker**: `electro_oasis_automation/docker-compose.yml` runs n8n (port 5678)
+  and Mailpit (fake mailbox, http://localhost:8025; SMTP host `mailpit`, port 1025).
+  n8n 2+ "publishes" workflows instead of activating them; use the production
+  URL (`/webhook/...`), not the test URL (`/webhook-test/...`).
 * **Tested**: Odoo side with automated tests (HTTP call replaced by a fake) and
-  end to end with a local fake server. **Not tested with a real n8n** (not
-  installed on the development machine): the workflow file is a starting point
-  and node versions may need adjusting in your n8n version.
+  end to end with n8n 3.4.4 in Docker + Mailpit on 2026-12-22 (email received). Not
+  tested with a real SMTP server. Other n8n versions may need the node versions
+  in the workflow file adjusted.
