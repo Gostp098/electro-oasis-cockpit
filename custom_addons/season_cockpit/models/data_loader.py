@@ -202,6 +202,22 @@ class SeasonCockpitLoader(models.AbstractModel):
         return [Delivery(*row) for row in self.env.cr.fetchall()]
 
     @api.model
+    def _first_sale_day(self, as_of):
+        """First day (shop time) with a delivery to a customer, up to ``as_of``; None if none."""
+        self._flush()
+        self.env.cr.execute(
+            """
+            SELECT (MIN(m.date) AT TIME ZONE 'UTC' AT TIME ZONE %s)::date
+              FROM stock_move m
+              JOIN stock_location ls ON ls.id = m.location_id
+              JOIN stock_location ld ON ld.id = m.location_dest_id
+             WHERE m.state = 'done' AND ls.usage = 'internal' AND ld.usage = 'customer' AND m.date < %s
+            """,
+            (self._tz().zone, self._utc_end_of(as_of)),
+        )
+        return self.env.cr.fetchone()[0]
+
+    @api.model
     def _order_rows(self):
         """All confirmed purchase orders: order day, promised day, first receipt day (None if none). For ML."""
         from ..core.ml_delay import OrderRow

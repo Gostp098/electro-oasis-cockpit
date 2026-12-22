@@ -66,6 +66,17 @@ def run_alerts(inputs, params, sales_model, arrival_model):
 
 
 # ---- helpers -----------------------------------------------------------------
+def model_versions(fc, delays, arrival_model):
+    """ML model versions used for an alert ('' parts are rules): e.g. 'sales-2 + delay-2'."""
+    out = []
+    if fc is not None and fc.method == "ml":
+        out.append(getattr(fc, "version", "ml"))
+    if any(d is not None and d.source == "ml" for d in delays):
+        out.append(getattr(arrival_model, "version", "ml"))
+    return " + ".join(out) or None
+
+
+
 def expected_arrivals(p, t, cal, arrival_model):
     """{date: qty} and details of open lines, as known at ``t``."""
     arrivals, details = {}, []
@@ -150,6 +161,8 @@ def stockout_alert(p, fc, params, cal, arrival_model):
         date_run_out=run_out, date_order_by=order_by,
         suggested_partner_id=best["line"].partner_id if best else None,
         suggested_qty=best["qty"] if best else None,
+        model_version=model_versions(fc, [i.delay for _l, i in details] + ([best["delay"]] if best else []),
+                                     arrival_model),
         data=dict(stock=p.stock, rate=fc.rate(days[0]), days_left=(run_out - t).days,
                   run_out=run_out, short=short, price=p.price, trend=fc.trend,
                   next_po=nxt[0].po_name if nxt else None,
@@ -201,6 +214,7 @@ def orderby_alert(p, fc, params, cal, arrival_model):
         product_id=p.id, partner_id=sl.partner_id,
         suggested_partner_id=best["line"].partner_id if best else sl.partner_id,
         suggested_qty=best["qty"] if best else None,
+        model_version=model_versions(fc, [delay] + ([best["delay"]] if best else []), arrival_model),
         method=fc.method, score=round(short * p.price, 2), low_confidence=delay.low_confidence,
         date_order_by=ob,
         data=dict(season_start=start, need=need, stock=p.stock, on_order=p.on_order, short=short,
@@ -225,6 +239,7 @@ def dead_stock_alert(p, fc, params, cal, arrival_model):
     return AlertResult(
         key="dead:%s" % p.id, type="dead_stock", severity="medium",
         product_id=p.id, method=fc.method, score=round(excess * p.cost, 2),
+        model_version=model_versions(fc, [], arrival_model),
         data=dict(stock=p.stock, on_order=p.on_order, expected=exp, period=params.dead_period_days,
                   factor=params.dead_factor, excess=excess, cost=p.cost),
     )

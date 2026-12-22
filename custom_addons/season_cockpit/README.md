@@ -9,13 +9,55 @@ order. Built for the Electro Oasis final-year project (PFE).
 
 ## Modes
 
-* **Rules** (default, the only mode built so far). Expected sales come from
+* **Rules** (default). Expected sales come from
   last year's sales when about 13 months of history exist, otherwise from the
   owner's starter estimates. Expected arrival = promised date + the supplier's
   usual delay (80th percentile of past delays).
-* **ML** (later). Same alerts and screens. Only the two predictions change.
+* **ML** (optional, off by default). Same alerts and screens. Only the two predictions change.
   Plug-in points: `season.cockpit.engine._sales_model` / `_arrival_model`,
   interfaces `core/sales.py::ExpectedSales` and `core/arrival.py::ExpectedArrival`.
+
+## ML mode
+
+* **Pure Python, no extra library** (Odoo's Python has no numpy/scikit-learn):
+  ridge regression solved with the normal equations (`core/ml.py`).
+* **Weekly sales** (`core/ml_sales.py`): one model shared by all products, each
+  product's numbers divided by its own average week. 13 features: last year's
+  same week and neighbours (when known), the last 4 and 8 weeks, a trend, season
+  flag, month, weeks ahead. Predicts the next 4 weeks; after that, and for
+  products with fewer than 8 full weeks of history, the rules are used.
+* **Delay of each order** (`core/ml_delay.py`): ridge on the supplier's past
+  delays (average, 80th percentile, share late, last 3, last 10, number of
+  deliveries), plus the 80th percentile of the training errors so it stays
+  cautious, rounded up. Suppliers with fewer than 5 deliveries stay on rules.
+* **Training** (Configuration → Rules vs ML → *Train ML models now*, admin only):
+  training uses everything up to 6 months before the as-of date, and the test
+  uses those last 6 months. The regularisation is chosen on the last 3 months of
+  the training period before the test is looked at. The stored model is the one
+  that was tested (it has not seen the last 6 months). Every training run creates
+  a new version (`sales-N`, `delay-N`); the alerts record the version they used.
+* **Switching on**: the administrator chooses Rules or ML for sales and for
+  delays separately in the settings. ML can be chosen only if a model has been
+  trained and the shop has at least *ML minimum months* (default 24) of sales.
+  Nothing ever switches on its own.
+
+### Results on the simulated data (as of 2026-11-30, test 2026-05-31 → 2026-11-30)
+
+| | ML | Rules |
+| --- | --- | --- |
+| Weekly sales, WAPE (lower is better) | 73.7 % | 89.1 % |
+| Weekly sales, bias | −35.1 % (too low) | +13.7 % |
+| Delay, mean absolute error | 3.65 days | 3.57 days |
+| Delay, orders arrived by the predicted day | 75 % | 78 % |
+
+ML sales error is lower for every category, but ML **predicts too low**,
+mostly for slow all-year products (bias −60 to −70 % for small appliances and
+heaters). With ML switched on as of 2026-11-30, two heater stock-out alerts
+disappear and three dead-stock alerts appear for slow products: these changes
+come from the under-forecast. ML delays are no better than the rules. The
+validation bias had the opposite sign (+28 %), so the model is not stable. On
+this data, **I recommend staying on rules**. These numbers say how the methods
+compare on simulated data, not how they would do in a real shop.
 
 ## Structure
 
@@ -26,7 +68,8 @@ order. Built for the Electro Oasis final-year project (PFE).
 | `models/engine.py` | Runs the calculation, then creates, updates and closes alerts |
 | `models/alert.py` | Alert record, review, French or English explanation |
 | `models/settings.py` | Settings, season calendar, starter estimates |
-| `tests/` | `test_core.py` (pure calculation), `test_engine.py` (through Odoo) |
+| `models/ml_model.py` | Trained ML versions, training, rules-vs-ML comparison |
+| `tests/` | `test_core.py` (pure calculation), `test_engine.py` (through Odoo), `test_ml.py` and `test_ml_runtime.py` (ML) |
 
 ## "As of" rule
 

@@ -139,7 +139,7 @@ class SeasonCockpitAlert(models.Model):
             "severity": r.severity,
             "method": r.method or False,
             "score": r.score,
-            "model_version": False,
+            "model_version": r.model_version or False,
             "low_confidence": r.low_confidence,
             "date_run_out": r.date_run_out or False,
             "date_order_by": r.date_order_by or False,

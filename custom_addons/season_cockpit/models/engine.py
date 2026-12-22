@@ -1,3 +1,4 @@
+import json
 import logging
 
 from odoo import _, api, fields, models
@@ -5,6 +6,9 @@ from odoo.exceptions import AccessError
 
 from ..core.alerts import run_alerts
 from ..core.arrival import RuleArrival
+from ..core.ml_delay import DelayModel
+from ..core.ml_runtime import MLArrival, MLSales
+from ..core.ml_sales import WeeklySalesModel
 from ..core.sales import RuleSales
 
 _logger = logging.getLogger(__name__)
@@ -17,10 +21,20 @@ class SeasonCockpitEngine(models.AbstractModel):
     # ---- the models used for the two predictions (ML can be plugged in here later)
     @api.model
     def _sales_model(self, inputs, params):
+        """Rules, or ML when the administrator switched it on (ML falls back to rules per product)."""
+        if self.env["season.cockpit.settings"]._get().sales_mode == "ml":
+            rec = self.env["season.cockpit.ml.model"]._latest("sales")
+            if rec:
+                return MLSales(WeeklySalesModel.from_dict(json.loads(rec.model_json)), rec.name)
         return RuleSales()
 
     @api.model
     def _arrival_model(self, inputs, params):
+        """Rules, or ML when switched on (ML falls back to rules per supplier)."""
+        if self.env["season.cockpit.settings"]._get().delay_mode == "ml":
+            rec = self.env["season.cockpit.ml.model"]._latest("delay")
+            if rec:
+                return MLArrival(inputs.deliveries, params, DelayModel.from_dict(json.loads(rec.model_json)), rec.name)
         return RuleArrival(inputs.deliveries, params)
 
     # ---- calculation without saving ---------------------------------------

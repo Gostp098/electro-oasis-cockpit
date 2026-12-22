@@ -43,8 +43,16 @@ class SeasonCockpitSettings(models.Model):
     lang = fields.Selection("_lang_get", string="Language", default=lambda self: self._default_lang())
     digest_weekday = fields.Selection(WEEKDAYS, string="Digest day", default="0")
     digest_time = fields.Float("Digest time", default=8.0)
-    sales_mode = fields.Selection([("rules", "Rules")], string="Expected sales", default="rules", readonly=True)
-    delay_mode = fields.Selection([("rules", "Rules")], string="Expected arrival", default="rules", readonly=True)
+    sales_mode = fields.Selection([("rules", "Rules"), ("ml", "ML")], string="Expected sales", default="rules",
+                                  required=True,
+                                  help="ML is used only for products with enough history; the others stay on rules.")
+    delay_mode = fields.Selection([("rules", "Rules"), ("ml", "ML")], string="Expected arrival", default="rules",
+                                  required=True,
+                                  help="ML is used only for suppliers with enough deliveries; the others stay on rules.")
+    ml_months = fields.Integer("Months of sales available", compute="_compute_ml_offer")
+    ml_offered = fields.Boolean("ML can be offered", compute="_compute_ml_offer")
+    ml_sales_version = fields.Char("Sales model", compute="_compute_ml_offer")
+    ml_delay_version = fields.Char("Delay model", compute="_compute_ml_offer")
     last_run = fields.Datetime("Last calculation", readonly=True)
     last_run_as_of = fields.Date("Last calculation as of", readonly=True)
     seasons_seeded = fields.Boolean(readonly=True)
@@ -76,6 +84,34 @@ class SeasonCockpitSettings(models.Model):
             if min(rec.horizon_days, rec.dead_period_days, rec.min_deliveries, rec.drop_window,
                    rec.order_cover_open_days) < 1 or rec.dead_factor <= 0:
                 raise ValidationError(_("Days, counts and the dead-stock factor must be positive."))
+
+    @api.depends("ml_min_months", "as_of_date")
+    def _compute_ml_offer(self):
+        loader = self.env["season.cockpit.loader"]
+        Model = self.env["season.cockpit.ml.model"]
+        for rec in self:
+            as_of = rec.as_of_date or loader._today()
+            first = loader._first_sale_day(as_of)
+            rec.ml_months = ((as_of.year - first.year) * 12 + as_of.month - first.month + 1) if first else 0
+            rec.ml_offered = rec.ml_months >= rec.ml_min_months
+            rec.ml_sales_version = Model._latest("sales").name or False
+            rec.ml_delay_version = Model._latest("delay").name or False
+
+    @api.constrains("sales_mode", "delay_mode")
+    def _check_ml_mode(self):
+        for rec in self:
+            for mode, kind, label in ((rec.sales_mode, "sales", _("expected sales")),
+                                      (rec.delay_mode, "delay", _("expected arrival"))):
+                if mode != "ml":
+                    continue
+                if not rec.ml_offered:
+                    raise ValidationError(_("ML needs at least %(n)s months of sales; there are %(have)s.",
+                                            n=rec.ml_min_months, have=rec.ml_months))
+                if not self.env["season.cockpit.ml.model"]._latest(kind):
+                    raise ValidationError(_("Train the models first (no model for %s).", label))
+
+    def action_train_ml(self):
+        return self.env["season.cockpit.ml.model"].action_train()
 
     def closed_weekdays(self):
         self.ensure_one()

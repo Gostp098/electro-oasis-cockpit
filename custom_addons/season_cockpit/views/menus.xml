@@ -20,6 +20,7 @@
               groups="season_cockpit.group_admin"/>
     <menuitem id="menu_settings" name="Settings" parent="menu_config" action="action_settings" sequence="10"/>
     <menuitem id="menu_season" name="Season calendar" parent="menu_config" action="action_season" sequence="20"/>
+    <menuitem id="menu_ml" name="Rules vs ML" parent="menu_config" action="action_ml_model" sequence="25"/>
     <menuitem id="menu_recalculate" name="Recalculate now" parent="menu_config" action="action_recalculate"
               sequence="30"/>
 </odoo>

@@ -13,8 +13,8 @@
                     <group>
                         <group string="Run">
                             <field name="as_of_date" placeholder="Today"/>
-                            <field name="sales_mode"/>
-                            <field name="delay_mode"/>
+                            <field name="sales_mode" widget="radio" options="{'horizontal': true}"/>
+                            <field name="delay_mode" widget="radio" options="{'horizontal': true}"/>
                             <field name="last_run"/>
                             <field name="last_run_as_of"/>
                         </group>
@@ -52,8 +52,14 @@
                             <field name="digest_weekday"/>
                             <field name="digest_time" widget="float_time"/>
                         </group>
-                        <group string="Machine learning (later)">
+                        <group string="Machine learning">
                             <field name="ml_min_months"/>
+                            <field name="ml_months"/>
+                            <field name="ml_offered"/>
+                            <field name="ml_sales_version"/>
+                            <field name="ml_delay_version"/>
+                            <button name="action_train_ml" type="object" string="Train ML models now"
+                                    class="btn-secondary" colspan="2"/>
                         </group>
                     </group>
                 </sheet>

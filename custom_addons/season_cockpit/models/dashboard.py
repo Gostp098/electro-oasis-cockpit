@@ -111,7 +111,9 @@ class SeasonCockpitDashboard(models.AbstractModel):
             })
         suppliers.sort(key=lambda s: (-s["deliveries"], s["name"]))
 
-        mode = sel("season.cockpit.settings", "sales_mode").get(settings.sales_mode, "")
+        modes = sel("season.cockpit.settings", "sales_mode")
+        mode = _("Sales: %(sales)s · Delays: %(delays)s", sales=modes.get(settings.sales_mode, ""),
+                 delays=modes.get(settings.delay_mode, ""))
         return {
             "as_of": day(as_of),
             "as_of_is_today": not settings.as_of_date,

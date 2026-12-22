@@ -13,7 +13,7 @@
                         <i class="fa fa-calendar me-1"/> As of <t t-esc="d.as_of"/>
                     </span>
                     <span t-if="!d.as_of_is_today" class="badge text-bg-warning fs-6" title="The &quot;Run as of date&quot; setting is set">Fixed date</span>
-                    <span class="badge text-bg-info fs-6">Mode: <t t-esc="d.mode"/></span>
+                    <span class="badge text-bg-info fs-6"><t t-esc="d.mode"/></span>
                     <span t-if="d.last_run_stale" class="badge text-bg-danger fs-6">
                         Alerts not calculated for this date<t t-if="d.last_run"> (last: <t t-esc="d.last_run"/>)</t>
                     </span>

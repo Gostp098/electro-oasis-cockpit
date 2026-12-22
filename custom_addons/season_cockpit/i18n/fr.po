@@ -4,6 +4,16 @@
 #
 msgid ""
 msgstr ""
+"Project-Id-Version: Odoo Server 17.0-20260930\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-22 18:55+0000\n"
+"PO-Revision-Date: 2026-12-22 18:55+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
 
 #. module: season_cockpit
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_settings__late_threshold_days
@@ -26,6 +36,9 @@ msgid ""
 "than %(threshold)s days), against %(earlier)s%% before. Deliveries known: "
 "%(n)s, the last one on %(last)s."
 msgstr "%(partner)s : %(recent)s %% des %(window)s dernières livraisons étaient en retard (plus de %(threshold)s jours), contre %(earlier)s %% avant. Livraisons connues : %(n)s, la dernière le %(last)s."
+"%(partner)s : %(recent)s %% des %(window)s dernières livraisons étaient en "
+"retard (plus de %(threshold)s jours), contre %(earlier)s %% avant. "
+"Livraisons connues : %(n)s, la dernière le %(last)s."
 
 #. module: season_cockpit
 #. odoo-python
@@ -33,6 +46,8 @@ msgstr "%(partner)s : %(recent)s %% des %(window)s dernières livraisons étaien
 #, python-format
 msgid "%(product)s: negative stock (%(stock)s units). Check the stock moves."
 msgstr "%(product)s : stock négatif (%(stock)s unités). Vérifiez les mouvements de stock."
+"%(product)s : stock négatif (%(stock)s unités). Vérifiez les mouvements de "
+"stock."
 
 #. module: season_cockpit
 #. odoo-python
@@ -44,6 +59,11 @@ msgid ""
 " only about %(expected)s units (threshold: %(factor)s times). About "
 "%(amount)s %(currency)s of stock at cost would be left over."
 msgstr "%(product)s : stock + en commande = %(avail)s unités (%(stock)s en stock, %(on_order)s en commande), mais les ventes prévues sur les %(period)s prochains jours ne sont que d'environ %(expected)s unités (seuil : %(factor)s fois). Il resterait environ %(amount)s %(currency)s de stock au prix de revient."
+"%(product)s : stock + en commande = %(avail)s unités (%(stock)s en stock, "
+"%(on_order)s en commande), mais les ventes prévues sur les %(period)s "
+"prochains jours ne sont que d'environ %(expected)s unités (seuil : "
+"%(factor)s fois). Il resterait environ %(amount)s %(currency)s de stock au "
+"prix de revient."
 
 #. module: season_cockpit
 #. odoo-python
@@ -53,6 +73,8 @@ msgid ""
 "%(product)s: stock for %(days)s days (%(stock)s units, about %(rate)s sold "
 "per open day), runs out around %(run_out)s."
 msgstr "%(product)s : stock pour %(days)s jours (%(stock)s unités, environ %(rate)s vendues par jour d'ouverture), rupture vers le %(run_out)s."
+"%(product)s : stock pour %(days)s jours (%(stock)s unités, environ %(rate)s "
+"vendues par jour d'ouverture), rupture vers le %(run_out)s."
 
 #. module: season_cockpit
 #. odoo-python
@@ -62,6 +84,8 @@ msgid ""
 "%(product)s: stock for 1 day (%(stock)s units, about %(rate)s sold per open "
 "day), runs out around %(run_out)s."
 msgstr "%(product)s : stock pour 1 jour (%(stock)s unités, environ %(rate)s vendues par jour d'ouverture), rupture vers le %(run_out)s."
+"%(product)s : stock pour 1 jour (%(stock)s unités, environ %(rate)s vendues "
+"par jour d'ouverture), rupture vers le %(run_out)s."
 
 #. module: season_cockpit
 #. odoo-python
@@ -71,6 +95,16 @@ msgid ""
 "%(product)s: the season starts on %(start)s. Expected sales in its first "
 "%(cover)s open days: about %(need)s units; stock + on order: %(avail)s."
 msgstr "%(product)s : la saison commence le %(start)s. Ventes prévues sur ses %(cover)s premiers jours d'ouverture : environ %(need)s unités ; stock + en commande : %(avail)s."
+"%(product)s : la saison commence le %(start)s. Ventes prévues sur ses "
+"%(cover)s premiers jours d'ouverture : environ %(need)s unités ; stock + en "
+"commande : %(avail)s."
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/ml_model.py:0
+#, python-format
+msgid "%s week(s) ahead"
+msgstr "%s semaine(s) à l'avance"
 
 #. module: season_cockpit
 #. odoo-javascript
@@ -85,6 +119,8 @@ msgid ""
 "A <b>draft</b> purchase order will be created. It is not confirmed and not "
 "sent to the supplier."
 msgstr "Un bon de commande <b>brouillon</b> sera créé. Il n'est ni confirmé ni envoyé au fournisseur."
+"Un bon de commande <b>brouillon</b> sera créé. Il n'est ni confirmé ni "
+"envoyé au fournisseur."
 
 #. module: season_cockpit
 #. odoo-javascript
@@ -124,6 +160,20 @@ msgstr "Alertes non calculées pour cette date"
 #, python-format
 msgid "Alerts recalculated"
 msgstr "Alertes recalculées"
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/ml_model.py:0
+#, python-format
+msgid "All products"
+msgstr "Tous les produits"
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/ml_model.py:0
+#, python-format
+msgid "All suppliers"
+msgstr "Tous les fournisseurs"
 
 #. module: season_cockpit
 #. odoo-python
@@ -177,6 +227,8 @@ msgid ""
 "Calculations use only what was known at the end of this day (shop time). "
 "Empty means today."
 msgstr "Les calculs n'utilisent que ce qui était connu à la fin de ce jour (heure du magasin). Vide = aujourd'hui."
+"Les calculs n'utilisent que ce qui était connu à la fin de ce jour (heure du"
+" magasin). Vide = aujourd'hui."
 
 #. module: season_cockpit
 #: model_terms:ir.ui.view,arch_db:season_cockpit.view_po_wizard_form
@@ -189,6 +241,8 @@ msgid ""
 "Categories without a line (and without a parent category that has one) sell "
 "all year."
 msgstr "Les catégories sans ligne (et sans catégorie parente qui en a une) se vendent toute l'année."
+"Les catégories sans ligne (et sans catégorie parente qui en a une) se "
+"vendent toute l'année."
 
 #. module: season_cockpit
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_estimate__categ_id
@@ -261,6 +315,7 @@ msgstr "Créer un bon de commande brouillon"
 #. module: season_cockpit
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_alert__create_uid
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_estimate__create_uid
+#: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_ml_model__create_uid
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_po_wizard__create_uid
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_season__create_uid
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_settings__create_uid
@@ -270,6 +325,7 @@ msgstr "Créé par"
 #. module: season_cockpit
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_alert__create_date
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_estimate__create_date
+#: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_ml_model__create_date
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_po_wizard__create_date
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_season__create_date
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_settings__create_date
@@ -288,6 +344,11 @@ msgid "Dashboard"
 msgstr "Tableau de bord"
 
 #. module: season_cockpit
+#: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_ml_model__as_of_date
+msgid "Data as of"
+msgstr "Données à la date du"
+
+#. module: season_cockpit
 #: model:ir.model.fields.selection,name:season_cockpit.selection__season_cockpit_alert__alert_type__data_quality
 #: model_terms:ir.ui.view,arch_db:season_cockpit.view_alert_search
 msgid "Data quality"
@@ -299,6 +360,7 @@ msgstr "Qualité des données"
 #, python-format
 msgid "Days, counts and the dead-stock factor must be positive."
 msgstr "Les jours, les nombres et le facteur de stock dormant doivent être positifs."
+"Les jours, les nombres et le facteur de stock dormant doivent être positifs."
 
 #. module: season_cockpit
 #: model:ir.model.fields.selection,name:season_cockpit.selection__season_cockpit_alert__alert_type__dead_stock
@@ -326,11 +388,19 @@ msgstr "Décembre"
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_settings__default_delay_open
 msgid "Default delay for open orders when history is thin (days)"
 msgstr "Retard par défaut des commandes ouvertes si l'historique est faible (jours)"
+"Retard par défaut des commandes ouvertes si l'historique est faible (jours)"
 
 #. module: season_cockpit
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_settings__default_delay_orderby_pct
 msgid "Default delay for order-by dates when history is thin (% of lead time)"
 msgstr "Retard par défaut des dates limites de commande si l'historique est faible (% du délai)"
+"Retard par défaut des dates limites de commande si l'historique est faible "
+"(% du délai)"
+
+#. module: season_cockpit
+#: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_settings__ml_delay_version
+msgid "Delay model"
+msgstr "Modèle des retards"
 
 #. module: season_cockpit
 #. odoo-javascript
@@ -352,6 +422,7 @@ msgstr "Heure du résumé"
 #. module: season_cockpit
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_alert__display_name
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_estimate__display_name
+#: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_ml_model__display_name
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_po_wizard__display_name
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_season__display_name
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_settings__display_name
@@ -386,6 +457,9 @@ msgid ""
 "               For an all-year product, enter one number: units in any month.\n"
 "               Products with enough history (about 13 months) use last year's sales instead."
 msgstr "Indiquez combien d'unités vous pensez vendre sur un mois de saison et sur un mois hors saison.\n               Pour un produit vendu toute l'année, indiquez un seul nombre : les unités sur un mois quelconque.\n               Les produits avec assez d'historique (environ 13 mois) utilisent plutôt les ventes de l'an dernier."
+"Indiquez combien d'unités vous pensez vendre sur un mois de saison et sur un mois hors saison.\n"
+"               Pour un produit vendu toute l'année, indiquez un seul nombre : les unités sur un mois quelconque.\n"
+"               Les produits avec assez d'historique (environ 13 mois) utilisent plutôt les ventes de l'an dernier."
 
 #. module: season_cockpit
 #. odoo-python
@@ -405,9 +479,19 @@ msgid "Expected arrival"
 msgstr "Arrivée prévue"
 
 #. module: season_cockpit
+#: model:ir.model.fields.selection,name:season_cockpit.selection__season_cockpit_ml_model__kind__delay
+msgid "Expected arrival (delay)"
+msgstr "Arrivée prévue (retard)"
+
+#. module: season_cockpit
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_settings__sales_mode
 msgid "Expected sales"
 msgstr "Ventes prévues"
+
+#. module: season_cockpit
+#: model:ir.model.fields.selection,name:season_cockpit.selection__season_cockpit_ml_model__kind__sales
+msgid "Expected sales (weekly)"
+msgstr "Ventes prévues (par semaine)"
 
 #. module: season_cockpit
 #: model:ir.model.fields,field_description:season_cockpit.field_product_product__sc_rate
@@ -420,6 +504,8 @@ msgid ""
 "Expected units sold in one month of the season. For an all-year product: "
 "expected units in any month."
 msgstr "Unités prévues sur un mois de saison. Pour un produit vendu toute l'année : unités prévues sur un mois quelconque."
+"Unités prévues sur un mois de saison. Pour un produit vendu toute l'année : "
+"unités prévues sur un mois quelconque."
 
 #. module: season_cockpit
 #: model:ir.model.fields,help:season_cockpit.field_season_cockpit_estimate__units_off
@@ -427,6 +513,7 @@ msgid ""
 "Expected units sold in one month outside the season (seasonal products "
 "only)."
 msgstr "Unités prévues sur un mois hors saison (produits saisonniers uniquement)."
+"Unités prévues sur un mois hors saison (produits saisonniers uniquement)."
 
 #. module: season_cockpit
 #. odoo-javascript
@@ -461,6 +548,14 @@ msgid "Friday"
 msgstr "Vendredi"
 
 #. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/ml_model.py:0
+#: code:addons/season_cockpit/models/ml_model.py:0
+#, python-format
+msgid "Group"
+msgstr "Groupe"
+
+#. module: season_cockpit
 #: model_terms:ir.ui.view,arch_db:season_cockpit.view_alert_search
 #: model_terms:ir.ui.view,arch_db:season_cockpit.view_estimate_search
 msgid "Group By"
@@ -474,6 +569,7 @@ msgstr "Haute"
 #. module: season_cockpit
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_alert__id
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_estimate__id
+#: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_ml_model__id
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_po_wizard__id
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_season__id
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_settings__id
@@ -516,6 +612,11 @@ msgid "Key"
 msgstr "Clé"
 
 #. module: season_cockpit
+#: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_ml_model__kind
+msgid "Kind"
+msgstr "Type"
+
+#. module: season_cockpit
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_settings__lang
 msgid "Language"
 msgstr "Langue"
@@ -523,6 +624,7 @@ msgstr "Langue"
 #. module: season_cockpit
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_alert__write_uid
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_estimate__write_uid
+#: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_ml_model__write_uid
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_po_wizard__write_uid
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_season__write_uid
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_settings__write_uid
@@ -532,6 +634,7 @@ msgstr "Dernière mise à jour par"
 #. module: season_cockpit
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_alert__write_date
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_estimate__write_date
+#: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_ml_model__write_date
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_po_wizard__write_date
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_season__write_date
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_settings__write_date
@@ -553,6 +656,11 @@ msgstr "Dernier calcul à la date du"
 #: model:ir.model.fields.selection,name:season_cockpit.selection__season_cockpit_estimate__method__rule_history
 msgid "Last year's sales"
 msgstr "Ventes de l'an dernier"
+
+#. module: season_cockpit
+#: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_ml_model__in_use
+msgid "Latest version"
+msgstr "Dernière version"
 
 #. module: season_cockpit
 #. odoo-python
@@ -591,6 +699,8 @@ msgid ""
 "Low confidence: only %(n)s past deliveries, the delay is %(pct)s%% of the "
 "lead time."
 msgstr "Confiance faible : seulement %(n)s livraisons passées, le retard retenu est %(pct)s %% du délai."
+"Confiance faible : seulement %(n)s livraisons passées, le retard retenu est "
+"%(pct)s %% du délai."
 
 #. module: season_cockpit
 #. odoo-python
@@ -600,18 +710,104 @@ msgid ""
 "Low confidence: this supplier has few past deliveries, a default delay is "
 "used."
 msgstr "Confiance faible : ce fournisseur a peu de livraisons passées, un retard par défaut est utilisé."
+"Confiance faible : ce fournisseur a peu de livraisons passées, un retard par"
+" défaut est utilisé."
 
 #. module: season_cockpit
 #: model:ir.model.fields.selection,name:season_cockpit.selection__product_product__sc_method__ml
 #: model:ir.model.fields.selection,name:season_cockpit.selection__season_cockpit_alert__method__ml
 #: model:ir.model.fields.selection,name:season_cockpit.selection__season_cockpit_estimate__method__ml
+#: model:ir.model.fields.selection,name:season_cockpit.selection__season_cockpit_settings__delay_mode__ml
+#: model:ir.model.fields.selection,name:season_cockpit.selection__season_cockpit_settings__sales_mode__ml
 msgid "ML"
 msgstr "ML"
 
 #. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/ml_model.py:0
+#, python-format
+msgid "ML better"
+msgstr "ML meilleur"
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/ml_model.py:0
+#, python-format
+msgid "ML bias"
+msgstr "Biais ML"
+
+#. module: season_cockpit
+#: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_ml_model__ml_bias
+msgid "ML bias / on time"
+msgstr "Biais ML / à l'heure"
+
+#. module: season_cockpit
+#: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_settings__ml_offered
+msgid "ML can be offered"
+msgstr "Le ML peut être proposé"
+
+#. module: season_cockpit
+#: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_ml_model__ml_error
+msgid "ML error"
+msgstr "Erreur ML"
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/ml_model.py:0
+#, python-format
+msgid "ML error (WAPE)"
+msgstr "Erreur ML (WAPE)"
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/ml_model.py:0
+#, python-format
+msgid "ML error (days)"
+msgstr "Erreur ML (jours)"
+
+#. module: season_cockpit
+#: model:ir.model.fields,help:season_cockpit.field_season_cockpit_settings__sales_mode
+msgid ""
+"ML is used only for products with enough history; the others stay on rules."
+msgstr "Le ML n'est utilisé que pour les produits avec assez d'historique ; les autres restent sur les règles."
+
+#. module: season_cockpit
+#: model:ir.model.fields,help:season_cockpit.field_season_cockpit_settings__delay_mode
+msgid ""
+"ML is used only for suppliers with enough deliveries; the others stay on "
+"rules."
+msgstr "Le ML n'est utilisé que pour les fournisseurs avec assez de livraisons ; les autres restent sur les règles."
+
+#. module: season_cockpit
+#: model_terms:ir.ui.view,arch_db:season_cockpit.view_ml_model_form
+msgid "ML model"
+msgstr "Modèle ML"
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/settings.py:0
+#, python-format
+msgid "ML needs at least %(n)s months of sales; there are %(have)s."
+msgstr "Le ML demande au moins %(n)s mois de ventes ; il y en a %(have)s."
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/ml_model.py:0
+#, python-format
+msgid "ML: arrived by predicted day"
+msgstr "ML : arrivé au plus tard le jour prévu"
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/ml_model.py:0
+#, python-format
+msgid "ML: days late after prediction"
+msgstr "ML : jours de retard après la prévision"
+
+#. module: season_cockpit
 #: model_terms:ir.ui.view,arch_db:season_cockpit.view_settings_form
-msgid "Machine learning (later)"
-msgstr "Apprentissage automatique (plus tard)"
+msgid "Machine learning"
+msgstr "Apprentissage automatique (ML)"
 
 #. module: season_cockpit
 #: model:ir.model.fields.selection,name:season_cockpit.selection__season_cockpit_season__end_month__3
@@ -645,6 +841,11 @@ msgid "Method used"
 msgstr "Méthode utilisée"
 
 #. module: season_cockpit
+#: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_ml_model__metrics_json
+msgid "Metrics Json"
+msgstr "Métriques (JSON)"
+
+#. module: season_cockpit
 #. odoo-python
 #: code:addons/season_cockpit/models/po_wizard.py:0
 #, python-format
@@ -673,11 +874,9 @@ msgid "Missing estimates"
 msgstr "Estimations manquantes"
 
 #. module: season_cockpit
-#. odoo-javascript
-#: code:addons/season_cockpit/static/src/dashboard/dashboard.xml:0
-#, python-format
-msgid "Mode:"
-msgstr "Mode :"
+#: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_ml_model__model_json
+msgid "Model Json"
+msgstr "Modèle (JSON)"
 
 #. module: season_cockpit
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_alert__model_version
@@ -689,6 +888,11 @@ msgstr "Version du modèle"
 #: model:ir.model.fields.selection,name:season_cockpit.selection__season_cockpit_settings__digest_weekday__0
 msgid "Monday"
 msgstr "Lundi"
+
+#. module: season_cockpit
+#: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_settings__ml_months
+msgid "Months of sales available"
+msgstr "Mois de ventes disponibles"
 
 #. module: season_cockpit
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_settings__ml_min_months
@@ -717,12 +921,22 @@ msgstr "Nouvelle"
 #: model_terms:ir.actions.act_window,help:season_cockpit.action_alert
 msgid "No alert. An administrator can run \"Recalculate now\"."
 msgstr "Aucune alerte. Un administrateur peut lancer « Recalculer maintenant »."
+"Aucune alerte. Un administrateur peut lancer « Recalculer maintenant »."
 
 #. module: season_cockpit
 #: model:ir.model.fields,help:season_cockpit.field_season_cockpit_estimate__missing
 msgid ""
 "No estimate and not enough history: no sales-based alert for this product."
 msgstr "Pas d'estimation et pas assez d'historique : aucune alerte basée sur les ventes pour ce produit."
+"Pas d'estimation et pas assez d'historique : aucune alerte basée sur les "
+"ventes pour ce produit."
+
+#. module: season_cockpit
+#: model_terms:ir.actions.act_window,help:season_cockpit.action_ml_model
+msgid ""
+"No model trained yet. Use \"Train ML models now\": it trains on everything except the last 6 months\n"
+"               and compares ML with the rules on those 6 months. ML is never switched on automatically."
+msgstr "Aucun modèle entraîné. Utilisez « Entraîner les modèles ML maintenant » : l'entraînement utilise tout sauf les 6 derniers mois\n               et compare le ML aux règles sur ces 6 mois. Le ML n'est jamais activé automatiquement."
 
 #. module: season_cockpit
 #. odoo-javascript
@@ -756,6 +970,20 @@ msgstr "Aucune ligne fournisseur pour ce produit."
 #, python-format
 msgid "No supplier order on the way."
 msgstr "Aucune commande fournisseur en cours."
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/ml_model.py:0
+#, python-format
+msgid "Not enough deliveries to train the delay model (%s)."
+msgstr "Pas assez de livraisons pour entraîner le modèle des retards (%s)."
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/ml_model.py:0
+#, python-format
+msgid "Not enough sales history to train the sales model (%s)."
+msgstr "Pas assez d'historique de ventes pour entraîner le modèle des ventes (%s)."
 
 #. module: season_cockpit
 #. odoo-javascript
@@ -831,6 +1059,7 @@ msgstr "En commande (à la date)"
 #, python-format
 msgid "Only Season Cockpit users can open the dashboard."
 msgstr "Seuls les utilisateurs de Season Cockpit peuvent ouvrir le tableau de bord."
+"Seuls les utilisateurs de Season Cockpit peuvent ouvrir le tableau de bord."
 
 #. module: season_cockpit
 #. odoo-python
@@ -838,6 +1067,13 @@ msgstr "Seuls les utilisateurs de Season Cockpit peuvent ouvrir le tableau de bo
 #, python-format
 msgid "Only a Season Cockpit administrator can recalculate."
 msgstr "Seul un administrateur Season Cockpit peut recalculer."
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/ml_model.py:0
+#, python-format
+msgid "Only a Season Cockpit administrator can train the models."
+msgstr "Seul un administrateur Season Cockpit peut entraîner les modèles."
 
 #. module: season_cockpit
 #: model_terms:ir.ui.view,arch_db:season_cockpit.view_alert_search
@@ -889,6 +1125,8 @@ msgid ""
 "Order from %(partner)s by %(date)s (lead time %(lead)s days + usual delay "
 "%(delay)s days)."
 msgstr "Commander chez %(partner)s avant le %(date)s (délai %(lead)s jours + retard habituel %(delay)s jours)."
+"Commander chez %(partner)s avant le %(date)s (délai %(lead)s jours + retard "
+"habituel %(delay)s jours)."
 
 #. module: season_cockpit
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_settings__order_cover_open_days
@@ -905,6 +1143,13 @@ msgstr "Date limite de commande"
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_settings__orderby_window_days
 msgid "Order-by warning window (days)"
 msgstr "Préavis de la date limite de commande (jours)"
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/ml_model.py:0
+#, python-format
+msgid "Orders"
+msgstr "Commandes"
 
 #. module: season_cockpit
 #. odoo-javascript
@@ -995,6 +1240,8 @@ msgid ""
 "Purchase order %(po)s (%(partner)s) was promised for %(promised)s, %(days)s "
 "days ago, and %(qty)s units are still not received."
 msgstr "La commande %(po)s (%(partner)s) était promise pour le %(promised)s, il y a %(days)s jours, et %(qty)s unités ne sont toujours pas reçues."
+"La commande %(po)s (%(partner)s) était promise pour le %(promised)s, il y a "
+"%(days)s jours, et %(qty)s unités ne sont toujours pas reçues."
 
 #. module: season_cockpit
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_po_wizard__quantity
@@ -1011,6 +1258,11 @@ msgid ""
 "minimum. Proposed supplier: the cheapest that can deliver by %(deadline)s, "
 "else the fastest. (?) = low confidence."
 msgstr "Quantité = ventes prévues du %(as_of)s jusqu'à l'arrivée + %(cover)s jours d'ouverture, moins le stock et les commandes en cours, arrondie au-dessus, au moins le minimum du fournisseur. Fournisseur proposé : le moins cher qui peut livrer avant le %(deadline)s, sinon le plus rapide. (?) = confiance faible."
+"Quantité = ventes prévues du %(as_of)s jusqu'à l'arrivée + %(cover)s jours "
+"d'ouverture, moins le stock et les commandes en cours, arrondie au-dessus, "
+"au moins le minimum du fournisseur. Fournisseur proposé : le moins cher qui "
+"peut livrer avant le %(deadline)s, sinon le plus rapide. (?) = confiance "
+"faible."
 
 #. module: season_cockpit
 #. odoo-javascript
@@ -1033,6 +1285,11 @@ msgstr "Référence"
 #, python-format
 msgid "Refresh"
 msgstr "Actualiser"
+
+#. module: season_cockpit
+#: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_ml_model__alpha
+msgid "Regularisation (chosen on validation)"
+msgstr "Régularisation (choisie sur la validation)"
 
 #. module: season_cockpit
 #. odoo-javascript
@@ -1077,10 +1334,73 @@ msgid "Reviewer"
 msgstr "Relecteur"
 
 #. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/ml_model.py:0
+#, python-format
+msgid "Rows"
+msgstr "Lignes"
+
+#. module: season_cockpit
 #: model:ir.model.fields.selection,name:season_cockpit.selection__season_cockpit_settings__delay_mode__rules
 #: model:ir.model.fields.selection,name:season_cockpit.selection__season_cockpit_settings__sales_mode__rules
 msgid "Rules"
 msgstr "Règles"
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/ml_model.py:0
+#, python-format
+msgid "Rules bias"
+msgstr "Biais règles"
+
+#. module: season_cockpit
+#: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_ml_model__rules_bias
+msgid "Rules bias / on time"
+msgstr "Biais règles / à l'heure"
+
+#. module: season_cockpit
+#: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_ml_model__rules_error
+msgid "Rules error"
+msgstr "Erreur règles"
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/ml_model.py:0
+#, python-format
+msgid "Rules error (WAPE)"
+msgstr "Erreur règles (WAPE)"
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/ml_model.py:0
+#, python-format
+msgid "Rules error (days)"
+msgstr "Erreur règles (jours)"
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/ml_model.py:0
+#: model:ir.actions.act_window,name:season_cockpit.action_ml_model
+#: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_ml_model__comparison_html
+#: model:ir.ui.menu,name:season_cockpit.menu_ml
+#: model_terms:ir.ui.view,arch_db:season_cockpit.view_ml_model_tree
+#, python-format
+msgid "Rules vs ML"
+msgstr "Règles vs ML"
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/ml_model.py:0
+#, python-format
+msgid "Rules: arrived by predicted day"
+msgstr "Règles : arrivé au plus tard le jour prévu"
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/ml_model.py:0
+#, python-format
+msgid "Rules: days late after prediction"
+msgstr "Règles : jours de retard après la prévision"
 
 #. module: season_cockpit
 #: model:ir.model.fields.selection,name:season_cockpit.selection__season_cockpit_alert__method__rule_history
@@ -1123,6 +1443,32 @@ msgid "Sales at risk: about %(amount)s %(currency)s."
 msgstr "Ventes à risque : environ %(amount)s %(currency)s."
 
 #. module: season_cockpit
+#: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_settings__ml_sales_version
+msgid "Sales model"
+msgstr "Modèle des ventes"
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/dashboard.py:0
+#, python-format
+msgid "Sales: %(sales)s · Delays: %(delays)s"
+msgstr "Ventes : %(sales)s · Retards : %(delays)s"
+
+#. module: season_cockpit
+#: model:ir.model.fields,help:season_cockpit.field_season_cockpit_ml_model__ml_error
+msgid ""
+"Sales: WAPE in % (sum of absolute errors / units sold). Delay: mean absolute"
+" error in days."
+msgstr "Ventes : WAPE en % (somme des erreurs absolues / unités vendues). Retards : erreur absolue moyenne en jours."
+
+#. module: season_cockpit
+#: model:ir.model.fields,help:season_cockpit.field_season_cockpit_ml_model__ml_bias
+msgid ""
+"Sales: bias in % (negative = predicts too low). Delay: % of orders arrived "
+"by the predicted day."
+msgstr "Ventes : biais en % (négatif = prévoit trop bas). Retards : % des commandes arrivées au plus tard le jour prévu."
+
+#. module: season_cockpit
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_settings__closed_sat
 #: model:ir.model.fields.selection,name:season_cockpit.selection__season_cockpit_settings__digest_weekday__5
 msgid "Saturday"
@@ -1155,6 +1501,11 @@ msgstr "Saison"
 #, python-format
 msgid "Season Cockpit"
 msgstr "Season Cockpit"
+
+#. module: season_cockpit
+#: model:ir.model,name:season_cockpit.model_season_cockpit_ml_model
+msgid "Season Cockpit ML model"
+msgstr "Modèle ML Season Cockpit"
 
 #. module: season_cockpit
 #: model:ir.model,name:season_cockpit.model_season_cockpit_alert
@@ -1229,6 +1580,9 @@ msgid ""
 "Sees the dashboard and alerts, reviews alerts, fills in starter estimates, "
 "creates draft purchase orders (includes Purchase / User)."
 msgstr "Voit le tableau de bord et les alertes, revoit les alertes, remplit les estimations de départ, crée des bons de commande brouillons (inclut Achats / Utilisateur)."
+"Voit le tableau de bord et les alertes, revoit les alertes, remplit les "
+"estimations de départ, crée des bons de commande brouillons (inclut Achats /"
+" Utilisateur)."
 
 #. module: season_cockpit
 #: model:ir.model.fields.selection,name:season_cockpit.selection__season_cockpit_season__end_month__9
@@ -1341,6 +1695,11 @@ msgid "Stock-out horizon (days)"
 msgstr "Horizon de rupture (jours)"
 
 #. module: season_cockpit
+#: model_terms:ir.ui.view,arch_db:season_cockpit.view_ml_model_form
+msgid "Stored model"
+msgstr "Modèle enregistré"
+
+#. module: season_cockpit
 #. odoo-javascript
 #: code:addons/season_cockpit/static/src/dashboard/dashboard.xml:0
 #, python-format
@@ -1386,6 +1745,8 @@ msgstr "Ligne fournisseur"
 #, python-format
 msgid "Supplier line %(partner)s / %(product)s has no lead time."
 msgstr "La ligne fournisseur %(partner)s / %(product)s n'a pas de délai de livraison."
+"La ligne fournisseur %(partner)s / %(product)s n'a pas de délai de "
+"livraison."
 
 #. module: season_cockpit
 #. odoo-python
@@ -1395,6 +1756,8 @@ msgid ""
 "Supplier order %(po)s (%(partner)s) expected on %(date)s (promised "
 "%(promised)s + usual delay of this supplier: %(delay)s days)."
 msgstr "Commande fournisseur %(po)s (%(partner)s) attendue le %(date)s (promise le %(promised)s + retard habituel du fournisseur : %(delay)s jours)."
+"Commande fournisseur %(po)s (%(partner)s) attendue le %(date)s (promise le "
+"%(promised)s + retard habituel du fournisseur : %(delay)s jours)."
 
 #. module: season_cockpit
 #. odoo-javascript
@@ -1428,6 +1791,21 @@ msgstr "Fournisseurs"
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_po_wizard__options_html
 msgid "Suppliers compared"
 msgstr "Fournisseurs comparés"
+
+#. module: season_cockpit
+#: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_ml_model__test_start
+msgid "Test from"
+msgstr "Test du"
+
+#. module: season_cockpit
+#: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_ml_model__n_test
+msgid "Test rows"
+msgstr "Lignes de test"
+
+#. module: season_cockpit
+#: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_ml_model__test_end
+msgid "Test to"
+msgstr "Test au"
 
 #. module: season_cockpit
 #. odoo-javascript
@@ -1491,6 +1869,45 @@ msgid "Too few deliveries: a default delay is used"
 msgstr "Trop peu de livraisons : un retard par défaut est utilisé"
 
 #. module: season_cockpit
+#: model_terms:ir.ui.view,arch_db:season_cockpit.view_ml_model_tree
+#: model_terms:ir.ui.view,arch_db:season_cockpit.view_settings_form
+msgid "Train ML models now"
+msgstr "Entraîner les modèles ML maintenant"
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/settings.py:0
+#, python-format
+msgid "Train the models first (no model for %s)."
+msgstr "Entraînez d'abord les modèles (aucun modèle pour %s)."
+
+#. module: season_cockpit
+#: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_ml_model__trained_at
+msgid "Trained At"
+msgstr "Entraîné le"
+
+#. module: season_cockpit
+#: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_ml_model__train_end
+msgid "Trained on data up to"
+msgstr "Entraîné sur les données jusqu'au"
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/ml_model.py:0
+#, python-format
+msgid ""
+"Trained on data up to %(train_end)s, tested from %(start)s to %(end)s. The "
+"regularisation was chosen on the last %(val)s months of the training period,"
+" before looking at the test. Simulated data: this shows how the methods "
+"compare on it, not how accurate they would be in a real shop."
+msgstr "Entraîné sur les données jusqu'au %(train_end)s, testé du %(start)s au %(end)s. La régularisation a été choisie sur les %(val)s derniers mois de la période d'entraînement, avant de regarder le test. Données simulées : ceci montre comment les méthodes se comparent sur ces données, pas leur précision dans un vrai magasin."
+
+#. module: season_cockpit
+#: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_ml_model__n_train
+msgid "Training rows"
+msgstr "Lignes d'entraînement"
+
+#. module: season_cockpit
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_settings__closed_tue
 #: model:ir.model.fields.selection,name:season_cockpit.selection__season_cockpit_settings__digest_weekday__1
 msgid "Tuesday"
@@ -1516,6 +1933,18 @@ msgid "Units in an off-season month"
 msgstr "Unités par mois hors saison"
 
 #. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/ml_model.py:0
+#, python-format
+msgid "Units sold"
+msgstr "Unités vendues"
+
+#. module: season_cockpit
+#: model:ir.model.fields,help:season_cockpit.field_season_cockpit_ml_model__in_use
+msgid "Used when ML is switched on for this prediction in the settings."
+msgstr "Utilisé quand le ML est activé pour cette prévision dans les paramètres."
+
+#. module: season_cockpit
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_settings__notify_user_ids
 msgid "Users to notify"
 msgstr "Utilisateurs à notifier"
@@ -1535,6 +1964,11 @@ msgid "Usual delay (days)"
 msgstr "Retard habituel (jours)"
 
 #. module: season_cockpit
+#: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_ml_model__name
+msgid "Version"
+msgstr "Version"
+
+#. module: season_cockpit
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_settings__closed_wed
 #: model:ir.model.fields.selection,name:season_cockpit.selection__season_cockpit_settings__digest_weekday__2
 msgid "Wednesday"
@@ -1551,6 +1985,20 @@ msgstr "Pourquoi cette alerte est-elle utile ou non ?"
 #, python-format
 msgid "You can only review alerts."
 msgstr "Vous pouvez seulement revoir les alertes."
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/settings.py:0
+#, python-format
+msgid "expected arrival"
+msgstr "l'arrivée prévue"
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/settings.py:0
+#, python-format
+msgid "expected sales"
+msgstr "les ventes prévues"
 
 #. module: season_cockpit
 #. odoo-javascript

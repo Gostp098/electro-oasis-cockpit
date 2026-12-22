@@ -130,4 +130,5 @@ class AlertResult:
     date_order_by: Optional[date] = None
     suggested_partner_id: Optional[int] = None
     suggested_qty: Optional[float] = None
+    model_version: Optional[str] = None     # empty for rules
     data: dict = field(default_factory=dict)   # numbers for the explanation
