@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_settings_owner,settings owner,model_season_cockpit_settings,group_owner,1,0,0,0
+access_settings_admin,settings admin,model_season_cockpit_settings,group_admin,1,1,1,0
+access_season_owner,season owner,model_season_cockpit_season,group_owner,1,0,0,0
+access_season_admin,season admin,model_season_cockpit_season,group_admin,1,1,1,1
+access_estimate_owner,estimate owner,model_season_cockpit_estimate,group_owner,1,1,1,0
+access_estimate_admin,estimate admin,model_season_cockpit_estimate,group_admin,1,1,1,1
+access_alert_owner,alert owner,model_season_cockpit_alert,group_owner,1,1,0,0
+access_alert_admin,alert admin,model_season_cockpit_alert,group_admin,1,1,1,1
+access_po_wizard_owner,po wizard owner,model_season_cockpit_po_wizard,group_owner,1,1,1,1

@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_alert_tree" model="ir.ui.view">
+        <field name="name">season.cockpit.alert.tree</field>
+        <field name="model">season.cockpit.alert</field>
+        <field name="arch" type="xml">
+            <tree string="Alerts" create="false" delete="false"
+                  decoration-danger="is_open and severity == 'high'" decoration-warning="is_open and severity == 'medium'"
+                  decoration-muted="not is_open">
+                <field name="alert_type"/>
+                <field name="product_id"/>
+                <field name="partner_id"/>
+                <field name="purchase_id" optional="hide" groups="purchase.group_purchase_user"/>
+                <field name="severity" widget="badge"
+                       decoration-danger="severity == 'high'" decoration-warning="severity == 'medium'"/>
+                <field name="score"/>
+                <field name="date_run_out" optional="show"/>
+                <field name="date_order_by" optional="show"/>
+                <field name="method" optional="hide"/>
+                <field name="low_confidence" optional="show"/>
+                <field name="as_of_date" optional="hide"/>
+                <field name="is_open" optional="hide"/>
+                <field name="review_state" widget="badge"
+                       decoration-success="review_state == 'relevant'" decoration-muted="review_state == 'not_relevant'"/>
+                <button name="action_relevant" type="object" icon="fa-thumbs-up" title="Relevant"
+                        invisible="review_state == 'relevant'"/>
+                <button name="action_not_relevant" type="object" icon="fa-thumbs-down" title="Not relevant"
+                        invisible="review_state == 'not_relevant'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_alert_form" model="ir.ui.view">
+        <field name="name">season.cockpit.alert.form</field>
+        <field name="model">season.cockpit.alert</field>
+        <field name="arch" type="xml">
+            <form string="Alert" create="false" delete="false">
+                <header>
+                    <button name="action_relevant" type="object" string="Relevant" class="btn-primary"
+                            invisible="review_state == 'relevant'"/>
+                    <button name="action_not_relevant" type="object" string="Not relevant"
+                            invisible="review_state == 'not_relevant'"/>
+                    <button name="action_reset_review" type="object" string="Reset review"
+                            invisible="review_state == 'new'"/>
+                    <field name="draft_purchase_id" invisible="1"/>
+                    <button name="action_draft_po" type="object" string="Create draft purchase order"
+                            class="btn-secondary" icon="fa-shopping-cart"
+                            invisible="alert_type not in ('stockout', 'orderby') or draft_purchase_id or not suggested_qty"/>
+                    <button name="action_draft_po" type="object" string="Open draft purchase order"
+                            class="btn-secondary" icon="fa-shopping-cart"
+                            invisible="not draft_purchase_id"/>
+                    <field name="review_state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_target" type="object" class="oe_stat_button" icon="fa-external-link"
+                                string="Open record" invisible="not product_id and not partner_id"/>
+                    </div>
+                    <widget name="web_ribbon" title="Closed" bg_color="text-bg-secondary" invisible="is_open"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <div class="alert alert-info" role="status">
+                        <field name="explanation" nolabel="1"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="alert_type"/>
+                            <field name="product_id" invisible="not product_id"/>
+                            <field name="partner_id" invisible="not partner_id"/>
+                            <field name="purchase_id" invisible="not purchase_id" groups="purchase.group_purchase_user"/>
+                            <field name="supplierinfo_id" invisible="not supplierinfo_id" groups="purchase.group_purchase_user"/>
+                            <field name="severity"/>
+                            <field name="score"/>
+                            <field name="score_label"/>
+                        </group>
+                        <group>
+                            <field name="as_of_date"/>
+                            <field name="date_run_out" invisible="not date_run_out"/>
+                            <field name="date_order_by" invisible="not date_order_by"/>
+                            <field name="suggested_partner_id" invisible="not suggested_partner_id"/>
+                            <field name="suggested_qty" invisible="not suggested_qty"/>
+                            <field name="method"/>
+                            <field name="model_version" invisible="not model_version"/>
+                            <field name="low_confidence"/>
+                            <field name="is_open"/>
+                            <field name="date_opened"/>
+                            <field name="date_closed" invisible="is_open"/>
+                        </group>
+                    </group>
+                    <group string="Review">
+                        <field name="review_comment" placeholder="Why is this alert useful or not?"/>
+                        <field name="reviewer_id"/>
+                        <field name="review_date"/>
+                    </group>
+                    <group string="Calculation details" groups="season_cockpit.group_admin">
+                        <field name="key"/>
+                        <field name="data_json"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_alert_search" model="ir.ui.view">
+        <field name="name">season.cockpit.alert.search</field>
+        <field name="model">season.cockpit.alert</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_id"/>
+                <field name="partner_id"/>
+                <filter name="open" string="Open" domain="[('is_open', '=', True)]"/>
+                <filter name="closed" string="Closed" domain="[('is_open', '=', False)]"/>
+                <separator/>
+                <filter name="to_review" string="To review" domain="[('review_state', '=', 'new')]"/>
+                <separator/>
+                <filter name="stockout" string="Stock running out" domain="[('alert_type', '=', 'stockout')]"/>
+                <filter name="orderby" string="Order-by date" domain="[('alert_type', '=', 'orderby')]"/>
+                <filter name="dead" string="Dead stock" domain="[('alert_type', '=', 'dead_stock')]"/>
+                <filter name="supplier" string="Supplier reliability" domain="[('alert_type', '=', 'supplier_drop')]"/>
+                <filter name="dq" string="Data quality" domain="[('alert_type', '=', 'data_quality')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_type" string="Type" context="{'group_by': 'alert_type'}"/>
+                    <filter name="group_review" string="Review" context="{'group_by': 'review_state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_alert" model="ir.actions.act_window">
+        <field name="name">Alerts</field>
+        <field name="res_model">season.cockpit.alert</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_alert_search"/>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html">
+            <p>No alert. An administrator can run "Recalculate now".</p>
+        </field>
+    </record>
+</odoo>

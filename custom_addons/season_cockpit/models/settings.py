@@ -1,0 +1,200 @@
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
+
+from ..core.data import Params
+
+MONTHS = [(str(i), name) for i, name in enumerate(
+    ["January", "February", "March", "April", "May", "June", "July", "August",
+     "September", "October", "November", "December"], start=1)]
+WEEKDAYS = [("0", "Monday"), ("1", "Tuesday"), ("2", "Wednesday"), ("3", "Thursday"),
+            ("4", "Friday"), ("5", "Saturday"), ("6", "Sunday")]
+DAY_FIELDS = ["closed_mon", "closed_tue", "closed_wed", "closed_thu", "closed_fri", "closed_sat", "closed_sun"]
+
+
+class SeasonCockpitSettings(models.Model):
+    _name = "season.cockpit.settings"
+    _description = "Season Cockpit settings"
+
+    name = fields.Char(default="Season Cockpit settings", readonly=True)
+    as_of_date = fields.Date("Run as of date",
+                             help="Calculations use only what was known at the end of this day (shop time). "
+                                  "Empty means today.")
+    horizon_days = fields.Integer("Stock-out horizon (days)", default=14)
+    closed_mon = fields.Boolean("Monday")
+    closed_tue = fields.Boolean("Tuesday")
+    closed_wed = fields.Boolean("Wednesday")
+    closed_thu = fields.Boolean("Thursday")
+    closed_fri = fields.Boolean("Friday")
+    closed_sat = fields.Boolean("Saturday")
+    closed_sun = fields.Boolean("Sunday", default=True)
+    dead_factor = fields.Float("Dead stock: factor", default=1.5)
+    dead_period_days = fields.Integer("Dead stock: period (days)", default=60)
+    late_threshold_days = fields.Integer("\"Late\" delivery means more than (days)", default=3)
+    min_deliveries = fields.Integer("Minimum deliveries before trusting a supplier's history", default=5)
+    default_delay_open = fields.Integer("Default delay for open orders when history is thin (days)", default=3)
+    default_delay_orderby_pct = fields.Float("Default delay for order-by dates when history is thin (% of lead time)",
+                                             default=25.0)
+    drop_points = fields.Float("Supplier reliability drop (points)", default=25.0)
+    drop_window = fields.Integer("Supplier reliability: last deliveries compared", default=10)
+    orderby_window_days = fields.Integer("Order-by warning window (days)", default=7)
+    order_cover_open_days = fields.Integer("Order quantity coverage (open days)", default=48)
+    ml_min_months = fields.Integer("Months of sales before ML is offered", default=24)
+    notify_user_ids = fields.Many2many("res.users", string="Users to notify")
+    lang = fields.Selection("_lang_get", string="Language", default=lambda self: self._default_lang())
+    digest_weekday = fields.Selection(WEEKDAYS, string="Digest day", default="0")
+    digest_time = fields.Float("Digest time", default=8.0)
+    sales_mode = fields.Selection([("rules", "Rules")], string="Expected sales", default="rules", readonly=True)
+    delay_mode = fields.Selection([("rules", "Rules")], string="Expected arrival", default="rules", readonly=True)
+    last_run = fields.Datetime("Last calculation", readonly=True)
+    last_run_as_of = fields.Date("Last calculation as of", readonly=True)
+    seasons_seeded = fields.Boolean(readonly=True)
+
+    @api.model
+    def _lang_get(self):
+        return self.env["res.lang"].get_installed()
+
+    @api.model
+    def _default_lang(self):
+        codes = [code for code, _name in self._lang_get()]
+        return "fr_FR" if "fr_FR" in codes else (codes[0] if codes else False)
+
+    @api.model
+    def _get(self):
+        rec = self.sudo().search([], limit=1)
+        return rec or self.sudo().create({})
+
+    @api.constrains(*DAY_FIELDS)
+    def _check_open_days(self):
+        for rec in self:
+            if all(rec[f] for f in DAY_FIELDS):
+                raise ValidationError(_("The shop must be open at least one day a week."))
+
+    @api.constrains("horizon_days", "dead_period_days", "min_deliveries", "drop_window", "order_cover_open_days",
+                    "dead_factor")
+    def _check_positive(self):
+        for rec in self:
+            if min(rec.horizon_days, rec.dead_period_days, rec.min_deliveries, rec.drop_window,
+                   rec.order_cover_open_days) < 1 or rec.dead_factor <= 0:
+                raise ValidationError(_("Days, counts and the dead-stock factor must be positive."))
+
+    def closed_weekdays(self):
+        self.ensure_one()
+        return tuple(i for i, f in enumerate(DAY_FIELDS) if self[f])
+
+    def _params(self, as_of):
+        self.ensure_one()
+        return Params(
+            as_of=as_of, horizon_days=self.horizon_days, closed_weekdays=self.closed_weekdays(),
+            dead_factor=self.dead_factor, dead_period_days=self.dead_period_days,
+            late_threshold_days=self.late_threshold_days, min_deliveries=self.min_deliveries,
+            default_delay_open=self.default_delay_open, default_delay_orderby_pct=self.default_delay_orderby_pct,
+            drop_points=self.drop_points, drop_window=self.drop_window,
+            orderby_window_days=self.orderby_window_days, order_cover_open_days=self.order_cover_open_days,
+        )
+
+    @api.model
+    def action_open(self):
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Settings"),
+            "res_model": self._name,
+            "res_id": self._get().id,
+            "view_mode": "form",
+            "target": "current",
+        }
+
+    def action_recalculate(self):
+        return self.env["season.cockpit.engine"].action_recalculate()
+
+
+class SeasonCockpitSeason(models.Model):
+    _name = "season.cockpit.season"
+    _description = "Season calendar per product category"
+    _order = "category_id"
+
+    category_id = fields.Many2one("product.category", "Product category", required=True, ondelete="cascade")
+    start_month = fields.Selection(MONTHS, "Season starts", required=True)
+    end_month = fields.Selection(MONTHS, "Season ends", required=True)
+
+    _sql_constraints = [("category_uniq", "unique(category_id)", "This category already has a season.")]
+
+    @api.model
+    def _seed_defaults(self):
+        """Run at each install/update; does its work only once.
+
+        Season calendar: air conditioning and ventilation May-September,
+        heating November-February, everything else all year. Also moves the
+        phase-1 "as of" parameter into the settings.
+        """
+        settings = self.env["season.cockpit.settings"]._get()
+        if settings.seasons_seeded:
+            return
+        Category = self.env["product.category"].sudo()
+        for name, start, end in (("Climatisation", "5", "9"), ("Ventilation", "5", "9"), ("Chauffage", "11", "2")):
+            cat = Category.search([("name", "=", name)], limit=1)
+            if cat and not self.sudo().search([("category_id", "=", cat.id)]):
+                self.sudo().create({"category_id": cat.id, "start_month": start, "end_month": end})
+        param = self.env["ir.config_parameter"].sudo().search([("key", "=", "season_cockpit.as_of_date")])
+        vals = {"seasons_seeded": True}
+        if param and not settings.as_of_date:
+            vals["as_of_date"] = param.value
+        param.unlink()
+        settings.write(vals)
+
+    @api.depends("category_id", "start_month", "end_month")
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = rec.category_id.display_name or ""
+
+
+class SeasonCockpitEstimate(models.Model):
+    _name = "season.cockpit.estimate"
+    _description = "Starter sales estimate per product"
+    _order = "categ_id, product_id"
+
+    product_id = fields.Many2one("product.product", "Product", required=True, ondelete="cascade",
+                                 domain=[("detailed_type", "=", "product")])
+    default_code = fields.Char(related="product_id.default_code", string="Reference")
+    categ_id = fields.Many2one(related="product_id.categ_id", store=True, string="Category")
+    is_seasonal = fields.Boolean("Seasonal", compute="_compute_season")
+    season_label = fields.Char("Season", compute="_compute_season")
+    units_season = fields.Float("Units in a season month",
+                                help="Expected units sold in one month of the season. "
+                                     "For an all-year product: expected units in any month.")
+    units_off = fields.Float("Units in an off-season month",
+                             help="Expected units sold in one month outside the season (seasonal products only).")
+    method = fields.Selection([("rule_history", "Last year's sales"), ("rule_starter", "Starter estimate"),
+                               ("ml", "ML")], string="Method used", readonly=True)
+    missing = fields.Boolean("Missing estimate", readonly=True,
+                             help="No estimate and not enough history: no sales-based alert for this product.")
+    last_run_as_of = fields.Date("Checked as of", readonly=True)
+
+    _sql_constraints = [("product_uniq", "unique(product_id)", "There is already an estimate for this product.")]
+
+    @api.depends("product_id.categ_id")
+    def _compute_season(self):
+        loader = self.env["season.cockpit.loader"]
+        seasons = loader._seasons_by_category()
+        names = dict(self.env["season.cockpit.season"]._fields["start_month"]._description_selection(self.env))
+        for rec in self:
+            s = loader._season_for(rec.product_id.categ_id, seasons)
+            rec.is_seasonal = bool(s)
+            if s:
+                rec.season_label = "%s - %s" % (names[str(s.start_month)], names[str(s.end_month)])
+            else:
+                rec.season_label = _("All year")
+
+    @api.model
+    def _sync_products(self):
+        """Make sure every storable product has a row."""
+        have = set(self.sudo().search([]).mapped("product_id").ids)
+        todo = self.env["season.cockpit.loader"]._storable_products().filtered(lambda p: p.id not in have)
+        if todo:
+            self.sudo().create([{"product_id": p.id} for p in todo])
+
+    @api.model
+    def action_open_list(self, missing_only=False):
+        self._sync_products()
+        action = self.env["ir.actions.act_window"]._for_xml_id(
+            "season_cockpit.action_estimate_missing" if missing_only else "season_cockpit.action_estimate")
+        return action
