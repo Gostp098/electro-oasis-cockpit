@@ -1,0 +1,25 @@
+﻿Name,Internal Reference,Product Category,Product Type,Sales Price,Cost,Can be Sold,Can be Purchased
+Climatiseur split 9 000 BTU froid seul,CLIM-S09-F,All / Climatisation / Split,Storable Product,1090,872.0,True,True
+Climatiseur split 12 000 BTU froid seul,CLIM-S12-F,All / Climatisation / Split,Storable Product,1290,1032.0,True,True
+Climatiseur split 12 000 BTU inverter réversible,CLIM-S12-R,All / Climatisation / Split,Storable Product,1690,1352.0,True,True
+Climatiseur split 18 000 BTU inverter réversible,CLIM-S18-R,All / Climatisation / Split,Storable Product,2290,1832.0,True,True
+Climatiseur split 24 000 BTU inverter réversible,CLIM-S24-R,All / Climatisation / Split,Storable Product,2990,2392.0,True,True
+Climatiseur fenêtre 18 000 BTU,CLIM-W18-F,All / Climatisation / Fenêtre et mobile,Storable Product,1390,1112.0,True,True
+Climatiseur mobile 12 000 BTU,CLIM-P12,All / Climatisation / Fenêtre et mobile,Storable Product,1190,952.0,True,True
+Ventilateur sur pied 16 pouces,VENT-PIED,All / Ventilation,Storable Product,129,103.0,True,True
+Ventilateur colonne oscillant,VENT-TOUR,All / Ventilation,Storable Product,189,151.0,True,True
+Rafraîchisseur d'air portable,REFR-AIR,All / Ventilation,Storable Product,349,279.0,True,True
+Chauffage à gaz 3 feux,CHAUF-GAZ3,All / Chauffage,Storable Product,289,231.0,True,True
+Chauffage soufflant céramique 2000 W,CHAUF-SOUF,All / Chauffage,Storable Product,119,95.0,True,True
+Radiateur bain d'huile 9 éléments,CHAUF-RAD9,All / Chauffage,Storable Product,229,183.0,True,True
+Convecteur électrique 2000 W,CHAUF-CONV,All / Chauffage,Storable Product,189,151.0,True,True
+Chauffage quartz 3 résistances,CHAUF-QUAR,All / Chauffage,Storable Product,109,87.0,True,True
+Réfrigérateur no frost 350 L,FRIG-350,All / Gros électroménager,Storable Product,1790,1432.0,True,True
+Mini bar 90 L,FRIG-MINI,All / Gros électroménager,Storable Product,459,367.0,True,True
+Congélateur coffre 250 L,CONG-250,All / Gros électroménager,Storable Product,1190,952.0,True,True
+Lave-linge 7 kg,LAVE-7,All / Gros électroménager,Storable Product,1290,1032.0,True,True
+Lave-linge frontal 9 kg,LAVE-9,All / Gros électroménager,Storable Product,1690,1352.0,True,True
+Micro-ondes 25 L,MICRO-25,All / Petit électroménager,Storable Product,329,263.0,True,True
+Aspirateur 2000 W,ASPI-2000,All / Petit électroménager,Storable Product,249,199.0,True,True
+Fontaine à eau chaude et froide,FONT-EAU,All / Petit électroménager,Storable Product,389,311.0,True,True
+Purificateur d'air,PURI-AIR,All / Petit électroménager,Storable Product,599,479.0,True,True

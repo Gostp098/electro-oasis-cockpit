@@ -1,0 +1,14 @@
+# secrets
+.env
+*.env
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+# IDE
+.idea/
+# archives
+*.zip
+# contains a hard-coded password
+electro_oasis_history/test_login.py

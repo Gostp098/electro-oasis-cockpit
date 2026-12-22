@@ -1,0 +1,25 @@
+﻿code,Name,family,avg_monthly_units
+CLIM-S09-F,Climatiseur split 9 000 BTU froid seul,AC_FROID,8
+CLIM-S12-F,Climatiseur split 12 000 BTU froid seul,AC_FROID,10
+CLIM-S12-R,Climatiseur split 12 000 BTU inverter réversible,AC_REVERSIBLE,12
+CLIM-S18-R,Climatiseur split 18 000 BTU inverter réversible,AC_REVERSIBLE,6
+CLIM-S24-R,Climatiseur split 24 000 BTU inverter réversible,AC_REVERSIBLE,3
+CLIM-W18-F,Climatiseur fenêtre 18 000 BTU,AC_FROID,3
+CLIM-P12,Climatiseur mobile 12 000 BTU,AC_FROID,4
+VENT-PIED,Ventilateur sur pied 16 pouces,VENTILATION,15
+VENT-TOUR,Ventilateur colonne oscillant,VENTILATION,10
+REFR-AIR,Rafraîchisseur d'air portable,VENTILATION,4
+CHAUF-GAZ3,Chauffage à gaz 3 feux,CHAUFFAGE_GAZ,10
+CHAUF-SOUF,Chauffage soufflant céramique 2000 W,CHAUFFAGE_ELEC,14
+CHAUF-RAD9,Radiateur bain d'huile 9 éléments,CHAUFFAGE_ELEC,8
+CHAUF-CONV,Convecteur électrique 2000 W,CHAUFFAGE_ELEC,7
+CHAUF-QUAR,Chauffage quartz 3 résistances,CHAUFFAGE_ELEC,6
+FRIG-350,Réfrigérateur no frost 350 L,FROID_MENAGER,6
+FRIG-MINI,Mini bar 90 L,FROID_MENAGER,4
+CONG-250,Congélateur coffre 250 L,FROID_MENAGER,3
+LAVE-7,Lave-linge 7 kg,LAVE_LINGE,5
+LAVE-9,Lave-linge frontal 9 kg,LAVE_LINGE,3
+MICRO-25,Micro-ondes 25 L,PETIT_ELEC,7
+ASPI-2000,Aspirateur 2000 W,PETIT_ELEC,5
+FONT-EAU,Fontaine à eau chaude et froide,PETIT_ELEC,3
+PURI-AIR,Purificateur d'air,PETIT_ELEC,2

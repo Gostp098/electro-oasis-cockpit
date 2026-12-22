@@ -1,0 +1,7 @@
+﻿vendor,promised_lead_days,mean_lateness_days,sd_lateness_days,prob_major_delay_14d_plus,extra_delay_period,extra_delay_days
+Sahel Électro Distribution,7,0.5,1.5,0.02,none,0
+Tunis Clim Négoce,10,3.5,3.0,0.1,orders placed Apr-Jun,3
+Global Cool Imports,50,8.0,6.0,0.15,orders placed Jan-Feb (Chinese New Year),7
+Euro Home Supply,28,2.0,3.0,0.05,orders placed Jul-Aug (summer closures),5
+Gaz & Chaleur SARL,10,2.0,2.5,0.08,orders placed Oct-Nov (heater peak),4
+Cap Bon Électro Gros,6,1.0,2.0,0.04,none,0

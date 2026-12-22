@@ -1,0 +1,4 @@
+H,stockout_episodes,caught_3d_ahead,caught_pct,median_lead_days,alerts_per_week,false_per_week,false_pct
+7,37,28,76,17,0.8,0.4,53
+14,37,31,84,21,1.2,0.8,64
+21,37,31,84,21,1.8,1.5,85
