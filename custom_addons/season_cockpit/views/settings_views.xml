@@ -13,8 +13,8 @@
                     <group>
                         <group string="Run">
                             <field name="as_of_date" placeholder="Today"/>
-                            <field name="sales_mode" widget="radio" options="{'horizontal': true}"/>
-                            <field name="delay_mode" widget="radio" options="{'horizontal': true}"/>
+                            <field name="use_ml_sales" widget="boolean_toggle" options="{'autosave': true}"/>
+                            <field name="use_ml_delay" widget="boolean_toggle" options="{'autosave': true}"/>
                             <field name="last_run"/>
                             <field name="last_run_as_of"/>
                         </group>

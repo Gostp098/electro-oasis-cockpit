@@ -36,7 +36,9 @@ order. Built for the Electro Oasis final-year project (PFE).
   the training period before the test is looked at. The stored model is the one
   that was tested (it has not seen the last 6 months). Every training run creates
   a new version (`sales-N`, `delay-N`); the alerts record the version they used.
-* **Switching on**: the administrator chooses Rules or ML for sales and for
+* **Switching on**: two on/off switches (Settings, and the dashboard header for
+  administrators), one for sales and one for delays. Alerts are recalculated as
+  soon as a switch changes. The administrator chooses Rules or ML for sales and for
   delays separately in the settings. ML can be chosen only if a model has been
   trained and the shop has at least *ML minimum months* (default 24) of sales.
   Nothing ever switches on its own.

@@ -17,6 +17,22 @@
                     <span t-if="d.last_run_stale" class="badge text-bg-danger fs-6">
                         Alerts not calculated for this date<t t-if="d.last_run"> (last: <t t-esc="d.last_run"/>)</t>
                     </span>
+                    <div t-if="d.is_admin" class="d-flex align-items-center gap-3 ms-2 border rounded px-2 py-1">
+                        <div class="form-check form-switch mb-0"
+                             t-att-title="mlTitle(d.ml_sales_ready)">
+                            <input class="form-check-input" type="checkbox" id="sc_ml_sales"
+                                   t-att-checked="d.ml_sales" t-att-disabled="state.busy or (!d.ml_sales_ready and !d.ml_sales)"
+                                   t-on-change="(ev) => this.toggleMl(ev, 'sales')"/>
+                            <label class="form-check-label" for="sc_ml_sales">ML sales</label>
+                        </div>
+                        <div class="form-check form-switch mb-0"
+                             t-att-title="mlTitle(d.ml_delay_ready)">
+                            <input class="form-check-input" type="checkbox" id="sc_ml_delay"
+                                   t-att-checked="d.ml_delay" t-att-disabled="state.busy or (!d.ml_delay_ready and !d.ml_delay)"
+                                   t-on-change="(ev) => this.toggleMl(ev, 'delay')"/>
+                            <label class="form-check-label" for="sc_ml_delay">ML delays</label>
+                        </div>
+                    </div>
                     <div class="ms-auto d-flex gap-2">
                         <button class="btn btn-secondary" t-on-click="() => this.load()"><i class="fa fa-refresh"/> Refresh</button>
                         <button t-if="d.is_admin" class="btn btn-primary" t-att-disabled="state.busy"

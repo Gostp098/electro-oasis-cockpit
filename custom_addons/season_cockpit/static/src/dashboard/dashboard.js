@@ -3,6 +3,7 @@
 import { Component, onWillStart, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
+import { _t } from "@web/core/l10n/translation";
 
 export class SeasonCockpitDashboard extends Component {
     static template = "season_cockpit.Dashboard";
@@ -49,6 +50,27 @@ export class SeasonCockpitDashboard extends Component {
             await this.action.doAction("season_cockpit.action_recalculate");
             await this.load();
         } finally {
+            this.state.busy = false;
+        }
+    }
+
+    mlTitle(ready) {
+        return ready
+            ? _t("Off: rules. On: ML. The alerts are recalculated at once.")
+            : _t("Train the ML models first (Configuration → Rules vs ML).");
+    }
+
+    async toggleMl(ev, kind) {
+        const input = ev.target;
+        const on = input.checked;
+        this.state.busy = true;
+        try {
+            await this.orm.call("season.cockpit.dashboard", "set_ml", [kind, on]);
+        } catch (e) {
+            input.checked = !on;     // Odoo refused (no model, too few months): the switch goes back
+            throw e;                 // and Odoo shows its message
+        } finally {
+            await this.load();
             this.state.busy = false;
         }
     }

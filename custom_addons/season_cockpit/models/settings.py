@@ -49,6 +49,10 @@ class SeasonCockpitSettings(models.Model):
     delay_mode = fields.Selection([("rules", "Rules"), ("ml", "ML")], string="Expected arrival", default="rules",
                                   required=True,
                                   help="ML is used only for suppliers with enough deliveries; the others stay on rules.")
+    use_ml_sales = fields.Boolean("Use ML for expected sales", compute="_compute_use_ml", inverse="_inverse_use_ml_sales",
+                                  help="Off: rules. On: ML for products with enough history. Alerts are recalculated at once.")
+    use_ml_delay = fields.Boolean("Use ML for expected arrival", compute="_compute_use_ml", inverse="_inverse_use_ml_delay",
+                                  help="Off: rules. On: ML for suppliers with enough deliveries. Alerts are recalculated at once.")
     ml_months = fields.Integer("Months of sales available", compute="_compute_ml_offer")
     ml_offered = fields.Boolean("ML can be offered", compute="_compute_ml_offer")
     ml_sales_version = fields.Char("Sales model", compute="_compute_ml_offer")
@@ -96,6 +100,30 @@ class SeasonCockpitSettings(models.Model):
             rec.ml_offered = rec.ml_months >= rec.ml_min_months
             rec.ml_sales_version = Model._latest("sales").name or False
             rec.ml_delay_version = Model._latest("delay").name or False
+
+    @api.depends("sales_mode", "delay_mode")
+    def _compute_use_ml(self):
+        for rec in self:
+            rec.use_ml_sales = rec.sales_mode == "ml"
+            rec.use_ml_delay = rec.delay_mode == "ml"
+
+    def _inverse_use_ml_sales(self):
+        for rec in self:
+            rec.sales_mode = "ml" if rec.use_ml_sales else "rules"
+
+    def _inverse_use_ml_delay(self):
+        for rec in self:
+            rec.delay_mode = "ml" if rec.use_ml_delay else "rules"
+
+    def write(self, vals):
+        before = {rec.id: (rec.sales_mode, rec.delay_mode) for rec in self}
+        res = super().write(vals)
+        # the switches (use_ml_*) write the modes through a nested write: recalculate only there, once
+        if ({"sales_mode", "delay_mode"} & set(vals)
+                and any(before[rec.id] != (rec.sales_mode, rec.delay_mode) for rec in self)):
+            # switching Rules <-> ML: recalculate now so every screen shows the chosen mode
+            self.env["season.cockpit.engine"]._run()
+        return res
 
     @api.constrains("sales_mode", "delay_mode")
     def _check_ml_mode(self):

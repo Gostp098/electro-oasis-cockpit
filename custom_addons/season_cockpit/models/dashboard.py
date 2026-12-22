@@ -14,6 +14,15 @@ class SeasonCockpitDashboard(models.AbstractModel):
     _description = "Season Cockpit dashboard"
 
     @api.model
+    def set_ml(self, kind, on):
+        """Dashboard switch: ML on/off for 'sales' or 'delay' (admin only; alerts are recalculated)."""
+        if not self.env.user.has_group("season_cockpit.group_admin"):
+            raise AccessError(_("Only a Season Cockpit administrator can switch between rules and ML."))
+        field = {"sales": "sales_mode", "delay": "delay_mode"}[kind]
+        self.env["season.cockpit.settings"]._get().write({field: "ml" if on else "rules"})
+        return True
+
+    @api.model
     def get_data(self):
         if not self.env.user.has_group("season_cockpit.group_owner"):
             raise AccessError(_("Only Season Cockpit users can open the dashboard."))
@@ -121,6 +130,10 @@ class SeasonCockpitDashboard(models.AbstractModel):
             "last_run": day(settings.last_run_as_of) if settings.last_run_as_of else "",
             "last_run_stale": settings.last_run_as_of != as_of,
             "is_admin": self.env.user.has_group("season_cockpit.group_admin"),
+            "ml_sales": settings.sales_mode == "ml",
+            "ml_delay": settings.delay_mode == "ml",
+            "ml_sales_ready": bool(settings.ml_offered and settings.ml_sales_version),
+            "ml_delay_ready": bool(settings.ml_offered and settings.ml_delay_version),
             "horizon": params.horizon_days,
             "orders": orders,
             "alerts": alert_rows,

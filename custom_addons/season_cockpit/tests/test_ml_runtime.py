@@ -112,7 +112,20 @@ class TestMLSwitch(TransactionCase):
         self.assertEqual((self.settings.sales_mode, self.settings.delay_mode), ("rules", "rules"))
         if not self.settings.ml_offered:
             return
-        self.settings.with_user(self.admin).write({"sales_mode": "ml", "delay_mode": "ml"})
-        self.env["season.cockpit.engine"]._run()
-        versions = set(self.env["season.cockpit.alert"].search([("is_open", "=", True)]).mapped("model_version"))
+        Alert = self.env["season.cockpit.alert"]
+        # settings switch: alerts are recalculated at once, with the model versions
+        self.settings.with_user(self.admin).write({"use_ml_sales": True})
+        self.assertEqual((self.settings.sales_mode, self.settings.delay_mode), ("ml", "rules"))
+        self.assertIn(sales.name, Alert.search([("is_open", "=", True)]).mapped("model_version"))
+        # dashboard switches
+        dash = self.env["season.cockpit.dashboard"]
+        with self.assertRaises(AccessError):
+            dash.with_user(self.owner).set_ml("delay", True)
+        dash.with_user(self.admin).set_ml("delay", True)
+        data = dash.with_user(self.admin).get_data()
+        self.assertTrue(data["ml_sales"] and data["ml_delay"] and data["ml_sales_ready"])
+        versions = set(Alert.search([("is_open", "=", True)]).mapped("model_version"))
         self.assertTrue(versions <= {False, sales.name, delay.name, "%s + %s" % (sales.name, delay.name)}, versions)
+        dash.with_user(self.admin).set_ml("sales", False)
+        dash.with_user(self.admin).set_ml("delay", False)
+        self.assertFalse(any(Alert.search([("is_open", "=", True)]).mapped("model_version")))
