@@ -246,10 +246,10 @@ class SeasonCockpitAlert(models.Model):
             return False
         if self.draft_purchase_id and self.draft_purchase_id.state != "cancel":
             return {"type": "ir.actions.act_window", "res_model": "purchase.order",
-                    "res_id": self.draft_purchase_id.id, "view_mode": "form", "target": "current"}
+                    "res_id": self.draft_purchase_id.id, "view_mode": "form", "views": [(False, "form")], "target": "current"}
         wizard = self.env["season.cockpit.po.wizard"].create({"alert_id": self.id})
         return {"type": "ir.actions.act_window", "res_model": wizard._name, "res_id": wizard.id,
-                "view_mode": "form", "target": "new", "name": _("Draft purchase order")}
+                "view_mode": "form", "views": [(False, "form")], "target": "new", "name": _("Draft purchase order")}
 
     # ---- discount (dead stock) ---------------------------------------------
     def _data(self):
@@ -268,10 +268,10 @@ class SeasonCockpitAlert(models.Model):
             return False
         if self.discount_active:
             return {"type": "ir.actions.act_window", "res_model": "season.cockpit.discount",
-                    "res_id": self.discount_id.id, "view_mode": "form", "target": "current"}
+                    "res_id": self.discount_id.id, "view_mode": "form", "views": [(False, "form")], "target": "current"}
         wizard = self.env["season.cockpit.discount.wizard"].create({"alert_id": self.id})
         return {"type": "ir.actions.act_window", "res_model": wizard._name, "res_id": wizard.id,
-                "view_mode": "form", "target": "new", "name": _("Propose a discount")}
+                "view_mode": "form", "views": [(False, "form")], "target": "new", "name": _("Propose a discount")}
 
     # ---- open the related record ------------------------------------------
     def action_open_target(self):
@@ -280,4 +280,4 @@ class SeasonCockpitAlert(models.Model):
         if not target:
             return False
         return {"type": "ir.actions.act_window", "res_model": target._name, "res_id": target.id,
-                "view_mode": "form", "target": "current"}
+                "view_mode": "form", "views": [(False, "form")], "target": "current"}

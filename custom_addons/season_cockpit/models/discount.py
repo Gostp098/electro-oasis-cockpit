@@ -119,7 +119,7 @@ class SeasonCockpitDiscount(models.Model):
         self.ensure_one()
         pricelist = self.env["season.cockpit.settings"]._get().pricelist_id
         return {"type": "ir.actions.act_window", "res_model": "product.pricelist", "res_id": pricelist.id,
-                "view_mode": "form", "target": "current"}
+                "view_mode": "form", "views": [(False, "form")], "target": "current"}
 
 
 class SeasonCockpitDiscountWizard(models.TransientModel):
@@ -243,4 +243,4 @@ class SeasonCockpitDiscountWizard(models.TransientModel):
         })
         self.alert_id.sudo().discount_id = discount
         return {"type": "ir.actions.act_window", "res_model": discount._name, "res_id": discount.id,
-                "view_mode": "form", "target": "current"}
+                "view_mode": "form", "views": [(False, "form")], "target": "current"}

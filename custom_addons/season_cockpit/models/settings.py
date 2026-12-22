@@ -213,6 +213,7 @@ class SeasonCockpitSettings(models.Model):
             "res_model": self._name,
             "res_id": self._get().id,
             "view_mode": "form",
+            "views": [(False, "form")],
             "target": "current",
         }
 

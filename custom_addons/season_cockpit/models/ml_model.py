@@ -113,7 +113,7 @@ class SeasonCockpitMlModel(models.Model):
         Model._train_sales()
         Model._train_delay()
         return {
-            "type": "ir.actions.act_window", "res_model": self._name, "view_mode": "tree,form",
+            "type": "ir.actions.act_window", "res_model": self._name, "view_mode": "tree,form", "views": [(False, "tree"), (False, "form")],
             "name": _("Rules vs ML"), "target": "current",
         }
 

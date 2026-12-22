@@ -134,4 +134,4 @@ class SeasonCockpitPoWizard(models.TransientModel):
         })
         alert.sudo().draft_purchase_id = po
         return {"type": "ir.actions.act_window", "res_model": "purchase.order", "res_id": po.id,
-                "view_mode": "form", "target": "current"}
+                "view_mode": "form", "views": [(False, "form")], "target": "current"}

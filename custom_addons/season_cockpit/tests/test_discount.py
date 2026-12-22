@@ -137,6 +137,7 @@ class TestDiscount(TransactionCase):
         self.env["ir.config_parameter"].sudo().set_param("ir_attachment.location", "db")
         owner = new_test_user(self.env, "sc_disc_owner", groups="base.group_user,season_cockpit.group_owner")
         action = self.alert.with_user(owner).action_discount()
+        self.assertEqual(action["views"], [(False, "form")])     # the dashboard (orm.call) needs "views"
         wiz = self.env["season.cockpit.discount.wizard"].with_user(owner).browse(action["res_id"])
         wiz.action_create()
         discount = self.alert.discount_id.with_user(owner)
