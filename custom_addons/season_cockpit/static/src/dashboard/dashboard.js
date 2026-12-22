@@ -46,6 +46,14 @@ export class SeasonCockpitDashboard extends Component {
         }
     }
 
+    async discount(ev, alertId) {
+        ev.stopPropagation();
+        const action = await this.orm.call("season.cockpit.alert", "action_discount", [[alertId]]);
+        if (action) {
+            await this.action.doAction(action, { onClose: () => this.load() });
+        }
+    }
+
     async recalculate() {
         this.state.busy = true;
         try {

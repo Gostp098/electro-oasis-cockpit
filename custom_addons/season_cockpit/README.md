@@ -150,3 +150,28 @@ and POSTs it as JSON to an n8n webhook; n8n only sends it.
   tested with Gmail (SMTP smtp.gmail.com:465 SSL, Google app password typed in the
   n8n credential, sender = the Gmail address): email received. Other n8n versions may need the node versions
   in the workflow file adjusted.
+
+## Discount action (dead stock)
+
+* **Setup at install** (user decision 2026-12-22): Odoo's *Pricelists* feature is
+  switched on and one standard price list "Prix public" is created. All customers
+  use it by default for **new** sales orders; existing orders are not touched.
+  Outside a discount, prices are unchanged.
+* **"Proposer une remise"** on a dead-stock alert (alert form and dashboard): a
+  window shows the normal price, the cost, the extra units, a suggested discount
+  and a comparison of 10-50 % (price, margin per unit, money if the extra units
+  sell). Nothing is created before "Créer la remise".
+* **Created for real**: a dated price rule (product.pricelist.item, -X % on the
+  product, from day A to day B included, shop time) in the standard price list.
+  Sales orders dated in the period get the discounted price automatically.
+  "Annuler la remise" deletes the rule; the discount record stays for history.
+* **Guards**: at most *Maximum discount* (default 40 %), never below cost unless
+  allowed in the settings, no two discounts on the same product over the same days.
+* **Suggested percentage = a stated rule of thumb, not a prediction**: stock + on
+  order under 2x expected sales -> 10 %, under 3x -> 20 %, more -> 30 %, then
+  capped. The simulated history has no price changes, so the effect of a
+  discount on sales **cannot be learned** from it. On this data every product
+  costs 80 % of its price, so 20 % is the deepest discount at or above cost.
+* **Effect measured afterwards** from real sales: units per open day during the
+  discount against the 28 days before, change in %, stock now (menu Remises).
+  The dead-stock alert itself still uses the normal expected sales.

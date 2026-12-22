@@ -112,7 +112,14 @@
                                             t-on-click="() => this.open('season.cockpit.alert', a.id)">
                                             <td><span t-att-class="'badge text-bg-' + (a.severity === 'high' ? 'danger' : a.severity === 'medium' ? 'warning' : 'secondary')" t-esc="a.severity_label"/></td>
                                             <td t-esc="a.type"/>
-                                            <td><t t-esc="a.target"/><i t-if="a.low" class="fa fa-question-circle text-warning ms-1" title="Low confidence"/></td>
+                                            <td><t t-esc="a.target"/><i t-if="a.low" class="fa fa-question-circle text-warning ms-1" title="Low confidence"/>
+                                                <div t-if="a.dead_stock">
+                                                    <button t-if="!a.discount" class="btn btn-sm btn-outline-primary mt-1"
+                                                            t-on-click="(ev) => this.discount(ev, a.id)"><i class="fa fa-tag"/> Propose a discount</button>
+                                                    <button t-else="" class="btn btn-sm btn-link p-0 mt-1"
+                                                            t-on-click="(ev) => this.discount(ev, a.id)"><i class="fa fa-tag"/> <t t-esc="a.discount"/></button>
+                                                </div>
+                                            </td>
                                             <td class="small"><t t-esc="a.explanation"/></td>
                                             <td class="text-end text-nowrap"><t t-esc="a.score"/> <span class="text-muted small" t-esc="a.score_unit"/></td>
                                             <td class="text-nowrap">

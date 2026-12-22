@@ -59,6 +59,11 @@ class SeasonCockpitSettings(models.Model):
     delay_mode = fields.Selection([("rules", "Rules"), ("ml", "ML")], string="Expected arrival", default="rules",
                                   required=True,
                                   help="ML is used only for suppliers with enough deliveries; the others stay on rules.")
+    pricelist_id = fields.Many2one("product.pricelist", "Standard price list", readonly=True,
+                                   help="Created by Season Cockpit; discounts are dated rules in this price list.")
+    discount_max_pct = fields.Float("Maximum discount (%)", default=40.0)
+    discount_allow_below_cost = fields.Boolean("Allow discounts below cost", default=False)
+    discount_days = fields.Integer("Default discount length (days)", default=28)
     use_ml_sales = fields.Boolean("Use ML for expected sales", compute="_compute_use_ml", inverse="_inverse_use_ml_sales",
                                   help="Off: rules. On: ML for products with enough history. Alerts are recalculated at once.")
     use_ml_delay = fields.Boolean("Use ML for expected arrival", compute="_compute_use_ml", inverse="_inverse_use_ml_delay",
@@ -147,6 +152,37 @@ class SeasonCockpitSettings(models.Model):
                                             n=rec.ml_min_months, have=rec.ml_months))
                 if not self.env["season.cockpit.ml.model"]._latest(kind):
                     raise ValidationError(_("Train the models first (no model for %s).", label))
+
+    @api.constrains("discount_max_pct", "discount_days")
+    def _check_discount_settings(self):
+        for rec in self:
+            if not 0 < rec.discount_max_pct <= 90 or rec.discount_days < 1:
+                raise ValidationError(_("The maximum discount must be between 0 and 90 %, the length at least 1 day."))
+
+    def _ensure_pricelist(self):
+        """The shop's standard price list (normal prices; discounts are dated rules in it). Created once."""
+        self.ensure_one()
+        if self.pricelist_id:
+            return self.pricelist_id
+        company = self.env.company
+        pricelist = self.env["product.pricelist"].sudo().create({
+            "name": "Prix public",          # Odoo shows the currency next to it
+            "currency_id": company.currency_id.id,
+            "company_id": company.id,
+            "sequence": 1,
+        })
+        self.sudo().pricelist_id = pricelist
+        return pricelist
+
+    @api.model
+    def _setup_pricelists(self):
+        """Install step (user decision 2026-12-22): turn on Odoo's Pricelists feature and create the
+        standard price list, so that discounts can be real dated price rules. Existing orders are untouched."""
+        group = self.env.ref("product.group_product_pricelist")
+        self.env.ref("base.group_user").sudo().write({"implied_ids": [(4, group.id)]})
+        pricelist = self._get()._ensure_pricelist()
+        if pricelist.name == "Public price (%s)" % pricelist.currency_id.name:     # first version's name
+            pricelist.sudo().name = "Prix public"
 
     def action_send_digest(self):
         return self.env["season.cockpit.digest"].action_send_now()

@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- proposal window (nothing is created before "Create the discount") -->
+    <record id="view_discount_wizard_form" model="ir.ui.view">
+        <field name="name">season.cockpit.discount.wizard.form</field>
+        <field name="model">season.cockpit.discount.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Propose a discount">
+                <div class="alert alert-info" role="status">
+                    A dated price rule will be added to the shop's standard price list. It applies to sales orders
+                    dated in the period, and can be cancelled at any time.
+                </div>
+                <group>
+                    <group>
+                        <field name="product_id" readonly="1"/>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="list_price" widget="monetary"/>
+                        <field name="cost" widget="monetary"/>
+                        <field name="excess"/>
+                    </group>
+                    <group>
+                        <field name="proposed_percent"/>
+                        <field name="percent"/>
+                        <field name="new_price" widget="monetary"/>
+                        <field name="date_start"/>
+                        <field name="date_end"/>
+                    </group>
+                </group>
+                <field name="options_html" readonly="1" nolabel="1"/>
+                <p class="text-muted small"><field name="note" nolabel="1"/></p>
+                <footer>
+                    <button name="action_create" type="object" string="Create the discount" class="btn-primary"/>
+                    <button special="cancel" string="Cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_discount_tree" model="ir.ui.view">
+        <field name="name">season.cockpit.discount.tree</field>
+        <field name="model">season.cockpit.discount</field>
+        <field name="arch" type="xml">
+            <tree string="Discounts" create="false" decoration-muted="state in ('ended', 'cancelled')"
+                  decoration-success="state == 'running'">
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="percent"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="list_price" widget="monetary"/>
+                <field name="new_price" widget="monetary"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="state" widget="badge" decoration-success="state == 'running'"
+                       decoration-info="state == 'planned'"/>
+                <field name="rate_before"/>
+                <field name="rate_during"/>
+                <field name="change_pct"/>
+                <field name="stock_now"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_discount_form" model="ir.ui.view">
+        <field name="name">season.cockpit.discount.form</field>
+        <field name="model">season.cockpit.discount</field>
+        <field name="arch" type="xml">
+            <form string="Discount" create="false" edit="false" delete="false">
+                <header>
+                    <button name="action_cancel" type="object" string="Cancel the discount" class="btn-secondary"
+                            invisible="state in ('ended', 'cancelled')"
+                            confirm="End this discount now? The price rule is deleted; normal prices apply again."/>
+                    <field name="state" widget="statusbar" statusbar_visible="planned,running,ended"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_pricelist" type="object" class="oe_stat_button" icon="fa-list"
+                                string="Price list"/>
+                    </div>
+                    <widget name="web_ribbon" title="Cancelled" bg_color="text-bg-secondary" invisible="not cancelled"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <field name="cancelled" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <group>
+                        <group string="Discount">
+                            <field name="product_id"/>
+                            <field name="percent"/>
+                            <field name="list_price" widget="monetary"/>
+                            <field name="new_price" widget="monetary"/>
+                            <field name="cost" widget="monetary"/>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="date_cancelled" invisible="not cancelled"/>
+                            <field name="alert_id"/>
+                            <field name="pricelist_item_id" groups="base.group_no_one"/>
+                        </group>
+                        <group string="Effect (real sales up to the as-of date)">
+                            <field name="excess_units"/>
+                            <field name="rate_before"/>
+                            <field name="rate_during"/>
+                            <field name="units_during"/>
+                            <field name="days_during"/>
+                            <field name="change_pct"/>
+                            <field name="stock_now"/>
+                        </group>
+                    </group>
+                    <p><field name="effect_note" nolabel="1"/></p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_discount" model="ir.actions.act_window">
+        <field name="name">Discounts</field>
+        <field name="res_model">season.cockpit.discount</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p>No discount yet. Open a dead-stock alert and click "Propose a discount".</p>
+        </field>
+    </record>
+</odoo>

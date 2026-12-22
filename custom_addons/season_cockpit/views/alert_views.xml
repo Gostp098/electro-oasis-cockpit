@@ -49,6 +49,13 @@
                     <button name="action_draft_po" type="object" string="Open draft purchase order"
                             class="btn-secondary" icon="fa-shopping-cart"
                             invisible="not draft_purchase_id"/>
+                    <field name="discount_active" invisible="1"/>
+                    <button name="action_discount" type="object" string="Propose a discount"
+                            class="btn-secondary" icon="fa-tag"
+                            invisible="alert_type != 'dead_stock' or discount_active"/>
+                    <button name="action_discount" type="object" string="Open discount"
+                            class="btn-secondary" icon="fa-tag"
+                            invisible="not discount_active"/>
                     <field name="review_state" widget="statusbar"/>
                 </header>
                 <sheet>

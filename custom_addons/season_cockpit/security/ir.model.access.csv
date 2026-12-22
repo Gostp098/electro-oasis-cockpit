@@ -10,3 +10,6 @@ access_alert_admin,alert admin,model_season_cockpit_alert,group_admin,1,1,1,1
 access_po_wizard_owner,po wizard owner,model_season_cockpit_po_wizard,group_owner,1,1,1,1
 access_ml_model_owner,ml model owner,model_season_cockpit_ml_model,group_owner,1,0,0,0
 access_ml_model_admin,ml model admin,model_season_cockpit_ml_model,group_admin,1,1,1,1
+access_discount_owner,discount owner,model_season_cockpit_discount,group_owner,1,0,0,0
+access_discount_admin,discount admin,model_season_cockpit_discount,group_admin,1,1,1,1
+access_discount_wizard_owner,discount wizard owner,model_season_cockpit_discount_wizard,group_owner,1,1,1,1

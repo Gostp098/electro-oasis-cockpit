@@ -2,6 +2,8 @@
 <odoo>
     <!-- Idempotent: creates the settings record and the default season calendar once. -->
     <function model="season.cockpit.season" name="_seed_defaults"/>
+    <!-- Idempotent: turns on Odoo's Pricelists feature and creates the standard price list once (for discounts). -->
+    <function model="season.cockpit.settings" name="_setup_pricelists"/>
 
     <record id="ir_cron_season_cockpit" model="ir.cron">
         <field name="name">Season Cockpit: daily alerts</field>

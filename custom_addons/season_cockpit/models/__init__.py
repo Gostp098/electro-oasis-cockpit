@@ -7,3 +7,4 @@ from . import dashboard
 from . import po_wizard
 from . import ml_model
 from . import digest
+from . import discount

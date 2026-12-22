@@ -11,6 +11,7 @@
     <menuitem id="menu_alerts" name="Alerts" parent="menu_root" action="action_alert" sequence="10"/>
     <menuitem id="menu_product_cover" name="Stock cover" parent="menu_root"
               action="action_product_cover" sequence="20"/>
+    <menuitem id="menu_discounts" name="Discounts" parent="menu_root" action="action_discount" sequence="25"/>
     <menuitem id="menu_estimates_root" name="Estimates" parent="menu_root" sequence="30"/>
     <menuitem id="menu_estimates" name="Starter estimates" parent="menu_estimates_root"
               action="action_estimate_open" sequence="10"/>

@@ -79,6 +79,8 @@ class SeasonCockpitDashboard(models.AbstractModel):
             "review": a.review_state,
             "review_label": reviews.get(a.review_state),
             "method": methods.get(a.method, ""),
+            "dead_stock": a.alert_type == "dead_stock",
+            "discount": a.discount_id.name if a.discount_active else "",
         } for a in alerts]
 
         # ---- stock cover, lowest first --------------------------------------

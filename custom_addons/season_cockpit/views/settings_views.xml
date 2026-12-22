@@ -62,6 +62,12 @@
                                     class="btn-secondary" colspan="2"
                                     confirm="Send the summary to the users to notify now?"/>
                         </group>
+                        <group string="Discounts">
+                            <field name="pricelist_id"/>
+                            <field name="discount_max_pct"/>
+                            <field name="discount_allow_below_cost"/>
+                            <field name="discount_days"/>
+                        </group>
                         <group string="Machine learning">
                             <field name="ml_min_months"/>
                             <field name="ml_months"/>

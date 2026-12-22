@@ -69,6 +69,8 @@ class SeasonCockpitAlert(models.Model):
     suggested_partner_id = fields.Many2one("res.partner", "Suggested supplier", readonly=True)
     suggested_qty = fields.Float("Suggested quantity", readonly=True, digits="Product Unit of Measure")
     draft_purchase_id = fields.Many2one("purchase.order", "Draft purchase order", readonly=True, copy=False)
+    discount_id = fields.Many2one("season.cockpit.discount", "Discount", readonly=True, copy=False)
+    discount_active = fields.Boolean(compute="_compute_discount_active")
     data_json = fields.Text("Calculation details", readonly=True)
     review_state = fields.Selection([("new", "New"), ("relevant", "Relevant"), ("not_relevant", "Not relevant")],
                                     "Review", default="new", required=True)
@@ -248,6 +250,28 @@ class SeasonCockpitAlert(models.Model):
         wizard = self.env["season.cockpit.po.wizard"].create({"alert_id": self.id})
         return {"type": "ir.actions.act_window", "res_model": wizard._name, "res_id": wizard.id,
                 "view_mode": "form", "target": "new", "name": _("Draft purchase order")}
+
+    # ---- discount (dead stock) ---------------------------------------------
+    def _data(self):
+        self.ensure_one()
+        return json.loads(self.data_json or "{}")
+
+    @api.depends("discount_id.cancelled")
+    def _compute_discount_active(self):
+        for alert in self:
+            alert.discount_active = bool(alert.discount_id) and not alert.discount_id.cancelled
+
+    def action_discount(self):
+        """Open the discount made for this alert, or propose one (nothing is created yet)."""
+        self.ensure_one()
+        if self.alert_type != "dead_stock":
+            return False
+        if self.discount_active:
+            return {"type": "ir.actions.act_window", "res_model": "season.cockpit.discount",
+                    "res_id": self.discount_id.id, "view_mode": "form", "target": "current"}
+        wizard = self.env["season.cockpit.discount.wizard"].create({"alert_id": self.id})
+        return {"type": "ir.actions.act_window", "res_model": wizard._name, "res_id": wizard.id,
+                "view_mode": "form", "target": "new", "name": _("Propose a discount")}
 
     # ---- open the related record ------------------------------------------
     def action_open_target(self):
