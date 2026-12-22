@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_po_wizard_form" model="ir.ui.view">
+        <field name="name">season.cockpit.po.wizard.form</field>
+        <field name="model">season.cockpit.po.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Draft purchase order">
+                <div class="alert alert-info" role="status">
+                    A <b>draft</b> purchase order will be created. It is not confirmed and not sent to the supplier.
+                </div>
+                <group>
+                    <group>
+                        <field name="product_id" readonly="1"/>
+                        <field name="allowed_partner_ids" invisible="1"/>
+                        <field name="partner_id" options="{'no_create': True}" required="1"/>
+                        <field name="quantity"/>
+                    </group>
+                    <group>
+                        <field name="proposed_partner_id"/>
+                        <field name="proposed_qty"/>
+                    </group>
+                </group>
+                <field name="options_html" readonly="1" nolabel="1"/>
+                <p class="text-muted small"><field name="note" nolabel="1"/></p>
+                <footer>
+                    <button name="action_create" type="object" string="Create draft order" class="btn-primary"/>
+                    <button special="cancel" string="Cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,51 @@
+{
+  "name": "Season Cockpit - résumé hebdomadaire",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "season-cockpit-digest",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook Odoo",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "season-cockpit-digest"
+    },
+    {
+      "parameters": {
+        "fromEmail": "CHANGE-ME@example.com",
+        "toEmail": "={{ $json.body.to }}",
+        "subject": "={{ $json.body.subject }}",
+        "emailFormat": "both",
+        "text": "={{ $json.body.text }}",
+        "html": "={{ $json.body.html }}",
+        "options": {}
+      },
+      "name": "Envoyer l'email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [260, 0]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"ok\": true } }}",
+        "options": {}
+      },
+      "name": "Répondre à Odoo",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [520, 0]
+    }
+  ],
+  "connections": {
+    "Webhook Odoo": { "main": [[{ "node": "Envoyer l'email", "type": "main", "index": 0 }]] },
+    "Envoyer l'email": { "main": [[{ "node": "Répondre à Odoo", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": {}
+}

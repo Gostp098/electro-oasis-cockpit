@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_settings_form" model="ir.ui.view">
+        <field name="name">season.cockpit.settings.form</field>
+        <field name="model">season.cockpit.settings</field>
+        <field name="arch" type="xml">
+            <form string="Settings" create="false" delete="false">
+                <header>
+                    <button name="action_recalculate" type="object" string="Recalculate now" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1>Season Cockpit</h1></div>
+                    <group>
+                        <group string="Run">
+                            <field name="as_of_date" placeholder="Today"/>
+                            <field name="use_ml_sales" widget="boolean_toggle" options="{'autosave': true}"/>
+                            <field name="use_ml_delay" widget="boolean_toggle" options="{'autosave': true}"/>
+                            <field name="last_run"/>
+                            <field name="last_run_as_of"/>
+                        </group>
+                        <group string="Closed days">
+                            <field name="closed_mon"/>
+                            <field name="closed_tue"/>
+                            <field name="closed_wed"/>
+                            <field name="closed_thu"/>
+                            <field name="closed_fri"/>
+                            <field name="closed_sat"/>
+                            <field name="closed_sun"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Stock">
+                            <field name="horizon_days"/>
+                            <field name="dead_factor"/>
+                            <field name="dead_period_days"/>
+                            <field name="orderby_window_days"/>
+                            <field name="order_cover_open_days"/>
+                        </group>
+                        <group string="Suppliers">
+                            <field name="late_threshold_days"/>
+                            <field name="min_deliveries"/>
+                            <field name="default_delay_open"/>
+                            <field name="default_delay_orderby_pct"/>
+                            <field name="drop_points"/>
+                            <field name="drop_window"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Weekly summary (n8n)">
+                            <field name="notify_user_ids" widget="many2many_tags"/>
+                            <field name="lang"/>
+                            <field name="digest_webhook_url" placeholder="http://localhost:5678/webhook/season-cockpit-digest"/>
+                            <field name="digest_token" password="True"/>
+                            <field name="digest_auto"/>
+                            <field name="digest_weekday" invisible="not digest_auto"/>
+                            <field name="digest_time" widget="float_time" invisible="not digest_auto"/>
+                            <field name="digest_last_sent"/>
+                            <field name="digest_last_status" decoration-danger="not digest_last_ok"
+                                   decoration-success="digest_last_ok"/>
+                            <field name="digest_last_ok" invisible="1"/>
+                            <button name="action_send_digest" type="object" string="Send the summary now"
+                                    class="btn-secondary" colspan="2"
+                                    confirm="Send the summary to the users to notify now?"/>
+                        </group>
+                        <group string="Discounts">
+                            <field name="pricelist_id"/>
+                            <field name="discount_max_pct"/>
+                            <field name="discount_allow_below_cost"/>
+                            <field name="discount_days"/>
+                        </group>
+                        <group string="Machine learning">
+                            <field name="ml_min_months"/>
+                            <field name="ml_months"/>
+                            <field name="ml_offered"/>
+                            <field name="ml_sales_version"/>
+                            <field name="ml_delay_version"/>
+                            <button name="action_train_ml" type="object" string="Train ML models now"
+                                    class="btn-secondary" colspan="2"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_settings" model="ir.actions.server">
+        <field name="groups_id" eval="[(4, ref('group_admin'))]"/>
+        <field name="name">Settings</field>
+        <field name="model_id" ref="model_season_cockpit_settings"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open()</field>
+    </record>
+
+    <record id="action_recalculate" model="ir.actions.server">
+        <field name="groups_id" eval="[(4, ref('group_admin'))]"/>
+        <field name="name">Recalculate now</field>
+        <field name="model_id" ref="model_season_cockpit_settings"/>
+        <field name="state">code</field>
+        <field name="code">action = env["season.cockpit.engine"].action_recalculate()</field>
+    </record>
+
+    <record id="view_season_tree" model="ir.ui.view">
+        <field name="name">season.cockpit.season.tree</field>
+        <field name="model">season.cockpit.season</field>
+        <field name="arch" type="xml">
+            <tree string="Season calendar" editable="bottom">
+                <field name="category_id"/>
+                <field name="start_month"/>
+                <field name="end_month"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_season" model="ir.actions.act_window">
+        <field name="name">Season calendar</field>
+        <field name="res_model">season.cockpit.season</field>
+        <field name="view_mode">tree</field>
+        <field name="help" type="html">
+            <p>Categories without a line (and without a parent category that has one) sell all year.</p>
+        </field>
+    </record>
+
+    <record id="view_estimate_tree" model="ir.ui.view">
+        <field name="name">season.cockpit.estimate.tree</field>
+        <field name="model">season.cockpit.estimate</field>
+        <field name="arch" type="xml">
+            <tree string="Starter estimates" editable="bottom" create="false" delete="false"
+                  decoration-danger="missing">
+                <field name="default_code"/>
+                <field name="product_id" readonly="1"/>
+                <field name="categ_id"/>
+                <field name="season_label"/>
+                <field name="is_seasonal" column_invisible="1"/>
+                <field name="units_season"/>
+                <field name="units_off" readonly="not is_seasonal" invisible="not is_seasonal"/>
+                <field name="method"/>
+                <field name="missing"/>
+                <field name="last_run_as_of" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_estimate_search" model="ir.ui.view">
+        <field name="name">season.cockpit.estimate.search</field>
+        <field name="model">season.cockpit.estimate</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_id"/>
+                <field name="categ_id"/>
+                <filter name="missing" string="Missing estimates" domain="[('missing', '=', True)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_categ" string="Category" context="{'group_by': 'categ_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_estimate" model="ir.actions.act_window">
+        <field name="name">Starter estimates</field>
+        <field name="res_model">season.cockpit.estimate</field>
+        <field name="view_mode">tree</field>
+        <field name="search_view_id" ref="view_estimate_search"/>
+        <field name="help" type="html">
+            <p>Enter how many units you expect to sell in one month of the season and in one month out of season.
+               For an all-year product, enter one number: units in any month.
+               Products with enough history (about 13 months) use last year's sales instead.</p>
+        </field>
+    </record>
+
+    <record id="action_estimate_missing" model="ir.actions.act_window">
+        <field name="name">Missing estimates</field>
+        <field name="res_model">season.cockpit.estimate</field>
+        <field name="view_mode">tree</field>
+        <field name="search_view_id" ref="view_estimate_search"/>
+        <field name="domain">[('missing', '=', True)]</field>
+        <field name="help" type="html">
+            <p>No product is missing an estimate in the last calculation.</p>
+        </field>
+    </record>
+
+    <record id="action_estimate_open" model="ir.actions.server">
+        <field name="name">Starter estimates</field>
+        <field name="model_id" ref="model_season_cockpit_estimate"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_list()</field>
+    </record>
+
+    <record id="action_estimate_missing_open" model="ir.actions.server">
+        <field name="name">Missing estimates</field>
+        <field name="model_id" ref="model_season_cockpit_estimate"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_list(missing_only=True)</field>
+    </record>
+</odoo>

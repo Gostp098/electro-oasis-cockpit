@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ml_model_tree" model="ir.ui.view">
+        <field name="name">season.cockpit.ml.model.tree</field>
+        <field name="model">season.cockpit.ml.model</field>
+        <field name="arch" type="xml">
+            <tree string="Rules vs ML" create="false" decoration-bf="in_use" decoration-muted="not in_use">
+                <header>
+                    <button name="action_train" type="object" string="Train ML models now" class="btn-primary"
+                            display="always"/>
+                </header>
+                <field name="name"/>
+                <field name="kind"/>
+                <field name="in_use"/>
+                <field name="trained_at"/>
+                <field name="train_end"/>
+                <field name="test_start"/>
+                <field name="test_end"/>
+                <field name="ml_error"/>
+                <field name="rules_error"/>
+                <field name="ml_bias"/>
+                <field name="rules_bias"/>
+                <field name="n_test" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_ml_model_form" model="ir.ui.view">
+        <field name="name">season.cockpit.ml.model.form</field>
+        <field name="model">season.cockpit.ml.model</field>
+        <field name="arch" type="xml">
+            <form string="ML model" create="false" edit="false">
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1><field name="kind"/></div>
+                    <group>
+                        <group>
+                            <field name="in_use"/>
+                            <field name="trained_at"/>
+                            <field name="as_of_date"/>
+                            <field name="alpha"/>
+                        </group>
+                        <group>
+                            <field name="train_end"/>
+                            <field name="test_start"/>
+                            <field name="test_end"/>
+                            <field name="n_train"/>
+                            <field name="n_test"/>
+                        </group>
+                    </group>
+                    <field name="comparison_html" nolabel="1"/>
+                    <group string="Stored model" groups="base.group_no_one">
+                        <field name="model_json"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ml_model" model="ir.actions.act_window">
+        <field name="name">Rules vs ML</field>
+        <field name="res_model">season.cockpit.ml.model</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p>No model trained yet. Use "Train ML models now": it trains on everything except the last 6 months
+               and compares ML with the rules on those 6 months. ML is never switched on automatically.</p>
+        </field>
+    </record>
+</odoo>
