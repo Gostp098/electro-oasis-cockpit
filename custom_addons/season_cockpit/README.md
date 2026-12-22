@@ -147,5 +147,6 @@ and POSTs it as JSON to an n8n webhook; n8n only sends it.
   URL (`/webhook/...`), not the test URL (`/webhook-test/...`).
 * **Tested**: Odoo side with automated tests (HTTP call replaced by a fake) and
   end to end with n8n 3.4.4 in Docker + Mailpit on 2026-12-22 (email received). Not
-  tested with a real SMTP server. Other n8n versions may need the node versions
+  tested with Gmail (SMTP smtp.gmail.com:465 SSL, Google app password typed in the
+  n8n credential, sender = the Gmail address): email received. Other n8n versions may need the node versions
   in the workflow file adjusted.
