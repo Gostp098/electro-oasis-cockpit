@@ -101,15 +101,17 @@ class SeasonCockpitMlModel(models.Model):
         return dict(test_end=as_of, test_start=test_start, train_end=train_end,
                     val_start=val_start, val_train_end=val_start - timedelta(days=1))
 
-    @api.model
     def action_train(self):
         """Train both models as of the as-of date; the new versions become the latest ones.
 
         Never switches ML on: that stays the administrator's choice in the settings.
+        Not @api.model: the list-header button passes the selected ids (ignored here).
         """
         if not self.env.user.has_group("season_cockpit.group_admin"):
             raise AccessError(_("Only a Season Cockpit administrator can train the models."))
-        recs = self.sudo()._train_sales() | self.sudo()._train_delay()
+        Model = self.browse().sudo()
+        Model._train_sales()
+        Model._train_delay()
         return {
             "type": "ir.actions.act_window", "res_model": self._name, "view_mode": "tree,form",
             "name": _("Rules vs ML"), "target": "current",

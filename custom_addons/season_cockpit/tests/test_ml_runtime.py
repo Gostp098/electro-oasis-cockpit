@@ -1,6 +1,7 @@
 """ML in use: fallback to rules, model versions on alerts, training and the admin switch."""
 from datetime import date, timedelta
 
+from odoo.api import call_kw
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import BaseCase, TransactionCase, new_test_user, tagged
 
@@ -101,7 +102,7 @@ class TestMLSwitch(TransactionCase):
     def test_train_and_use(self):
         if self.settings.ml_months < 12:
             self.skipTest("not enough sales history in this database to train")
-        self.Model.with_user(self.admin).action_train()
+        call_kw(self.Model.with_user(self.admin), "action_train", [[]], {})   # as the list-header button does
         sales, delay = self.Model._latest("sales"), self.Model._latest("delay")
         self.assertTrue(sales and delay)
         self.assertEqual(sales.test_end, self.settings.as_of_date or self.env["season.cockpit.loader"]._today())
