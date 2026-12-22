@@ -201,6 +201,30 @@ class SeasonCockpitLoader(models.AbstractModel):
         )
         return [Delivery(*row) for row in self.env.cr.fetchall()]
 
+    @api.model
+    def _order_rows(self):
+        """All confirmed purchase orders: order day, promised day, first receipt day (None if none). For ML."""
+        from ..core.ml_delay import OrderRow
+        self._flush()
+        tz = self._tz().zone
+        self.env.cr.execute(
+            """
+            SELECT po.id, po.name, po.partner_id,
+                   (COALESCE(po.date_approve, po.date_order) AT TIME ZONE 'UTC' AT TIME ZONE %(tz)s)::date,
+                   (po.date_planned AT TIME ZONE 'UTC' AT TIME ZONE %(tz)s)::date,
+                   (MIN(m.date) FILTER (WHERE m.state = 'done' AND ld.usage = 'internal')
+                        AT TIME ZONE 'UTC' AT TIME ZONE %(tz)s)::date
+              FROM purchase_order po
+         LEFT JOIN purchase_order_line pol ON pol.order_id = po.id
+         LEFT JOIN stock_move m ON m.purchase_line_id = pol.id
+         LEFT JOIN stock_location ld ON ld.id = m.location_dest_id
+             WHERE po.state IN ('purchase', 'done') AND po.date_planned IS NOT NULL
+          GROUP BY po.id
+            """,
+            {"tz": tz},
+        )
+        return [OrderRow(*row) for row in self.env.cr.fetchall()]
+
     # ---- master data ------------------------------------------------------
     @api.model
     def _seasons_by_category(self):
