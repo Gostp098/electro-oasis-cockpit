@@ -97,9 +97,9 @@
                         </div>
                     </div>
 
-                    <!-- other alerts -->
-                    <div class="col-xl-5">
-                        <div class="card h-100">
+                    <!-- other alerts and forecast sources -->
+                    <div class="col-xl-5 d-flex flex-column gap-3">
+                        <div class="card">
                             <div class="card-header fw-bold"><i class="fa fa-bell me-1" title="Alerts"/> Other alerts</div>
                             <div class="card-body p-0">
                                 <table class="table table-sm table-hover mb-0 align-middle">
@@ -114,8 +114,41 @@
                                 </table>
                             </div>
                         </div>
-                    </div>
 
+                        <div class="card">
+                            <div class="card-header fw-bold d-flex align-items-center">
+                                <span><i class="fa fa-line-chart me-1" title="Forecasts"/> Forecast sources</span>
+                                <span class="ms-auto small fw-normal text-muted"><t t-esc="d.forecast.total"/> stored products</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="progress mb-3" style="height: 1.4rem" title="Forecast source of each stored product">
+                                    <div t-foreach="d.forecast.parts" t-as="p" t-key="p.key" role="progressbar"
+                                         t-att-class="'progress-bar bg-' + p.cls" t-att-style="'width: ' + p.pct + '%'"
+                                         t-att-aria-valuenow="p.pct" aria-valuemin="0" aria-valuemax="100"
+                                         t-att-title="p.label + ': ' + p.count" t-esc="p.count"/>
+                                </div>
+                                <div class="d-flex flex-wrap gap-3 small mb-2">
+                                    <span t-foreach="d.forecast.parts" t-as="p" t-key="p.key">
+                                        <span t-att-class="'badge text-bg-' + p.cls + ' me-1'" t-esc="p.count"/><t t-esc="p.label"/>
+                                    </span>
+                                </div>
+                                <p class="small text-muted mb-2">Products with about 13 months of sales use last year's sales. Newer products need an estimate of their monthly sales; without it they get no stock alert.</p>
+                                <t t-if="d.forecast.missing.length">
+                                    <div class="alert alert-danger py-2 mb-2" role="alert">
+                                        <b><t t-esc="d.missing_count"/> estimates missing:</b>
+                                        <t t-foreach="d.forecast.missing" t-as="m" t-key="m.product_id"><t t-esc="m.product"/><t t-if="!m_last">, </t></t>
+                                    </div>
+                                    <button class="btn btn-primary btn-sm" t-on-click="() => this.openList('season_cockpit.action_estimate_missing_open')">
+                                        <i class="fa fa-pencil" title="Enter"/> Enter the missing estimates</button>
+                                </t>
+                                <t t-else="">
+                                    <p class="small mb-2"><span class="badge text-bg-success me-1">Fine</span>No estimate missing.</p>
+                                    <button class="btn btn-link btn-sm p-0" t-on-click="() => this.openList('season_cockpit.action_estimate_open')">
+                                        <i class="fa fa-pencil" title="Change"/> Change the estimates</button>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

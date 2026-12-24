@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 17.0-20260930\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 14:06+0000\n"
-"PO-Revision-Date: 2026-12-24 14:06+0000\n"
+"POT-Creation-Date: 2026-12-24 14:10+0000\n"
+"PO-Revision-Date: 2026-12-24 14:10+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -551,6 +551,13 @@ msgstr "Catégorie"
 
 #. module: season_cockpit
 #. odoo-javascript
+#: code:addons/season_cockpit/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Change"
+msgstr "Modifier"
+
+#. module: season_cockpit
+#. odoo-javascript
 #: code:addons/season_cockpit/static/src/stats/stats.xml:0
 #, python-format
 msgid "Change from last year"
@@ -560,6 +567,13 @@ msgstr "Évolution sur un an"
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_discount__change_pct
 msgid "Change in sales (%)"
 msgstr "Évolution des ventes (%)"
+
+#. module: season_cockpit
+#. odoo-javascript
+#: code:addons/season_cockpit/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Change the estimates"
+msgstr "Modifier les estimations"
 
 #. module: season_cockpit
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_estimate__last_run_as_of
@@ -1027,12 +1041,26 @@ msgid "Enough history for ML"
 msgstr "Historique suffisant pour le ML"
 
 #. module: season_cockpit
+#. odoo-javascript
+#: code:addons/season_cockpit/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Enter"
+msgstr "Saisir"
+
+#. module: season_cockpit
 #: model_terms:ir.actions.act_window,help:season_cockpit.action_estimate
 msgid ""
 "Enter how many units you expect to sell in one month of the season and in one month out of season.\n"
 "               For an all-year product, enter one number: units in any month.\n"
 "               Products with enough history (about 13 months) use last year's sales instead."
 msgstr "Indiquez combien d'unités vous pensez vendre sur un mois de saison et sur un mois hors saison.\n               Pour un produit vendu toute l'année, indiquez un seul nombre : les unités sur un mois quelconque.\n               Les produits avec assez d'historique (environ 13 mois) utilisent plutôt les ventes de l'an dernier."
+
+#. module: season_cockpit
+#. odoo-javascript
+#: code:addons/season_cockpit/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Enter the missing estimates"
+msgstr "Saisir les estimations manquantes"
 
 #. module: season_cockpit
 #. odoo-python
@@ -1055,6 +1083,7 @@ msgstr "Estimation saisie"
 #. module: season_cockpit
 #. odoo-python
 #: code:addons/season_cockpit/models/dashboard.py:0
+#: code:addons/season_cockpit/models/dashboard.py:0
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_cover_line__missing
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_estimate__missing
 #: model_terms:ir.ui.view,arch_db:season_cockpit.view_cover_line_search
@@ -1067,7 +1096,6 @@ msgstr "Estimation manquante"
 #: model:ir.actions.act_window,name:season_cockpit.action_estimate
 #: model:ir.actions.act_window,name:season_cockpit.action_estimate_missing
 #: model:ir.actions.server,name:season_cockpit.action_estimate_open
-#: model:ir.ui.menu,name:season_cockpit.menu_estimates
 #: model_terms:ir.ui.view,arch_db:season_cockpit.view_estimate_tree
 msgid "Estimates"
 msgstr "Estimations"
@@ -1145,6 +1173,7 @@ msgstr "Février"
 
 #. module: season_cockpit
 #. odoo-javascript
+#: code:addons/season_cockpit/static/src/dashboard/dashboard.xml:0
 #: code:addons/season_cockpit/static/src/stats/stats.xml:0
 #: model:ir.model.fields.selection,name:season_cockpit.selection__season_cockpit_cover_line__level__ok
 #: model_terms:ir.ui.view,arch_db:season_cockpit.view_cover_line_search
@@ -1176,6 +1205,27 @@ msgstr "Prévision"
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_estimate__method
 msgid "Forecast source"
 msgstr "Source de la prévision"
+
+#. module: season_cockpit
+#. odoo-javascript
+#: code:addons/season_cockpit/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Forecast source of each stored product"
+msgstr "Source de prévision de chaque produit stockable"
+
+#. module: season_cockpit
+#. odoo-javascript
+#: code:addons/season_cockpit/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Forecast sources"
+msgstr "Sources des prévisions"
+
+#. module: season_cockpit
+#. odoo-javascript
+#: code:addons/season_cockpit/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Forecasts"
+msgstr "Prévisions"
 
 #. module: season_cockpit
 #. odoo-python
@@ -1755,6 +1805,13 @@ msgstr "Pas d'adresse email pour : %s."
 msgid ""
 "No estimate and not enough history: no sales-based alert for this product."
 msgstr "Pas d'estimation et pas assez d'historique : aucune alerte basée sur les ventes pour ce produit."
+
+#. module: season_cockpit
+#. odoo-javascript
+#: code:addons/season_cockpit/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "No estimate missing."
+msgstr "Aucune estimation manquante."
 
 #. module: season_cockpit
 #: model:ir.model.fields,help:season_cockpit.field_season_cockpit_cover_line__missing
@@ -2365,6 +2422,16 @@ msgstr "URL de production du nœud Webhook de n8n, par ex. http://localhost:5678
 #, python-format
 msgid "Products making us lose money"
 msgstr "Produits qui nous font perdre de l'argent"
+
+#. module: season_cockpit
+#. odoo-javascript
+#: code:addons/season_cockpit/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid ""
+"Products with about 13 months of sales use last year's sales. Newer products"
+" need an estimate of their monthly sales; without it they get no stock "
+"alert."
+msgstr "Les produits avec environ 13 mois de ventes utilisent les ventes de l'an dernier. Les produits plus récents ont besoin d'une estimation de leurs ventes mensuelles ; sans elle, ils n'ont aucune alerte de stock."
 
 #. module: season_cockpit
 #. odoo-javascript
@@ -3633,6 +3700,13 @@ msgid "estimates missing"
 msgstr "estimations manquantes"
 
 #. module: season_cockpit
+#. odoo-javascript
+#: code:addons/season_cockpit/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "estimates missing:"
+msgstr "estimations manquantes :"
+
+#. module: season_cockpit
 #. odoo-python
 #: code:addons/season_cockpit/models/settings.py:0
 #, python-format
@@ -3757,6 +3831,13 @@ msgstr "fiables"
 #, python-format
 msgid "sometimes late"
 msgstr "parfois en retard"
+
+#. module: season_cockpit
+#. odoo-javascript
+#: code:addons/season_cockpit/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "stored products"
+msgstr "produits stockables"
 
 #. module: season_cockpit
 #. odoo-python

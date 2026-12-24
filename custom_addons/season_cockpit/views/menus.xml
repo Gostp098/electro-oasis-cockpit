@@ -17,7 +17,6 @@
     <menuitem id="menu_product_cover" name="Stock" parent="menu_root" action="action_cover_open" sequence="20"/>
     <menuitem id="menu_stats" name="Statistics" parent="menu_root" action="action_stats" sequence="22"/>
     <menuitem id="menu_discounts" name="Discounts" parent="menu_root" action="action_discount" sequence="25"/>
-    <menuitem id="menu_estimates" name="Estimates" parent="menu_root" action="action_estimate_open" sequence="30"/>
     <menuitem id="menu_config" name="Configuration" parent="menu_root" sequence="90"
               groups="season_cockpit.group_admin"/>
     <menuitem id="menu_settings" name="Settings" parent="menu_config" action="action_settings" sequence="10"/>

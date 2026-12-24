@@ -90,7 +90,10 @@ with a word; most urgent first; one main button, starting with a verb.
 * **Stock**: status of every stored product (Out of stock, Act now = less stock
   than the watch period, To watch = under 28 open days, Fine, No sales expected),
   days of stock left in open days, units in stock and on order.
-* **Statistics**, **Discounts**, **Estimates** (with a *Missing* filter);
+* The dashboard card *Forecast sources* shows how many products use last year's
+  sales, ML or an entered estimate, and which ones miss an estimate; the
+  estimates list opens from there (it has no menu item of its own).
+* **Statistics**, **Discounts**;
   Configuration: Settings, Season calendar, Rules vs ML (administrators).
 
 ## Statistics page

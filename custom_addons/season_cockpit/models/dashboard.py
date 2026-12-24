@@ -170,6 +170,22 @@ class SeasonCockpitDashboard(models.AbstractModel):
             "missing": r["method"] is None,
         } for r in cover_rows(out, params, inputs)]
 
+        # ---- forecast sources: which forecast each stored product uses ---------
+        # colours: green = last year's sales, blue = ML, grey = estimate entered, red = missing (act)
+        parts = []
+        for method, cls in (("rule_history", "success"), ("ml", "primary"), ("rule_starter", "secondary"),
+                            (None, "danger")):
+            rows = [c for c in cover if (c["missing"] if method is None else c["method"] == methods.get(method))]
+            if rows:
+                parts.append({"key": method or "missing", "label": methods.get(method) if method else _("Estimate missing"),
+                              "count": len(rows), "pct": round(100.0 * len(rows) / len(cover), 1), "cls": cls})
+        forecast = {
+            "total": len(cover),
+            "parts": parts,
+            "missing": [{"product_id": c["product_id"], "product": c["product"]} for c in cover if c["missing"]][:5],
+            "starter": sum(1 for c in cover if c["method"] == methods.get("rule_starter")),
+        }
+
         modes = sel("season.cockpit.settings", "sales_mode")
         mode = _("Forecasts: sales %(sales)s · delays %(delays)s", sales=modes.get(settings.sales_mode, ""),
                  delays=modes.get(settings.delay_mode, ""))
@@ -192,4 +208,5 @@ class SeasonCockpitDashboard(models.AbstractModel):
             "cover": cover,
             "cover_top": cover[:5],
             "missing_count": sum(1 for c in cover if c["missing"]),
+            "forecast": forecast,
         }
