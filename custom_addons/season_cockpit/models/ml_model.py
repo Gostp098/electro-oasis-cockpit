@@ -21,7 +21,7 @@ VALIDATION_MONTHS = 3
 
 class SeasonCockpitMlModel(models.Model):
     _name = "season.cockpit.ml.model"
-    _description = "Season Cockpit ML model"
+    _description = "Cockpit ML model"
     _order = "id desc"
 
     name = fields.Char("Version", required=True, readonly=True)
@@ -29,22 +29,26 @@ class SeasonCockpitMlModel(models.Model):
                             required=True, readonly=True)
     in_use = fields.Boolean("Latest version", readonly=True,
                             help="Used when ML is switched on for this prediction in the settings.")
-    trained_at = fields.Datetime(readonly=True)
+    trained_at = fields.Datetime("Trained on", readonly=True)
     as_of_date = fields.Date("Data as of", readonly=True)
     train_end = fields.Date("Trained on data up to", readonly=True)
     test_start = fields.Date("Test from", readonly=True)
     test_end = fields.Date("Test to", readonly=True)
-    alpha = fields.Float("Regularisation (chosen on validation)", readonly=True)
+    alpha = fields.Float("Regularisation (chosen on validation)", readonly=True,
+                         help="How strongly the model is kept simple: a higher value gives smoother, more cautious forecasts. "
+                              "Chosen automatically on months kept aside for validation.")
     n_train = fields.Integer("Training rows", readonly=True)
     n_test = fields.Integer("Test rows", readonly=True)
     model_json = fields.Text(readonly=True)
     metrics_json = fields.Text(readonly=True)
     ml_error = fields.Float("ML error", readonly=True, digits=(16, 2),
                             help="Sales: WAPE in % (sum of absolute errors / units sold). Delay: mean absolute error in days.")
-    rules_error = fields.Float("Rules error", readonly=True, digits=(16, 2))
+    rules_error = fields.Float("Rules error", readonly=True, digits=(16, 2),
+                               help="Same error measure as for ML, for the rules on the same test period. Lower is better.")
     ml_bias = fields.Float("ML bias / on time", readonly=True, digits=(16, 1),
                            help="Sales: bias in % (negative = predicts too low). Delay: % of orders arrived by the predicted day.")
-    rules_bias = fields.Float("Rules bias / on time", readonly=True, digits=(16, 1))
+    rules_bias = fields.Float("Rules bias / on time", readonly=True, digits=(16, 1),
+                              help="Same measure as for ML, for the rules on the same test period.")
     comparison_html = fields.Html("Rules vs ML", compute="_compute_comparison_html", sanitize=False)
 
     # ---- display -----------------------------------------------------------
@@ -108,7 +112,7 @@ class SeasonCockpitMlModel(models.Model):
         Not @api.model: the list-header button passes the selected ids (ignored here).
         """
         if not self.env.user.has_group("season_cockpit.group_admin"):
-            raise AccessError(_("Only a Season Cockpit administrator can train the models."))
+            raise AccessError(_("Only a Cockpit administrator can train the models."))
         Model = self.browse().sudo()
         Model._train_sales()
         Model._train_delay()
@@ -194,7 +198,7 @@ class SeasonCockpitMlModel(models.Model):
             "model_json": json.dumps(model_dict), "metrics_json": json.dumps({"groups": groups}),
             "ml_error": ml_err, "rules_error": rules_err, "ml_bias": ml_b, "rules_bias": rules_b,
         })
-        _logger.info("Season Cockpit: trained %s (alpha %s, %s training rows, %s test rows)", rec.name, alpha,
+        _logger.info("Cockpit: trained %s (alpha %s, %s training rows, %s test rows)", rec.name, alpha,
                      n_train, n_test)
         return rec
 

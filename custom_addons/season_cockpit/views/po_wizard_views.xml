@@ -23,7 +23,7 @@
                 <field name="options_html" readonly="1" nolabel="1"/>
                 <p class="text-muted small"><field name="note" nolabel="1"/></p>
                 <footer>
-                    <button name="action_create" type="object" string="Create draft order" class="btn-primary"/>
+                    <button name="action_create" type="object" string="Create the draft order" class="btn-primary"/>
                     <button special="cancel" string="Cancel" class="btn-secondary"/>
                 </footer>
             </form>

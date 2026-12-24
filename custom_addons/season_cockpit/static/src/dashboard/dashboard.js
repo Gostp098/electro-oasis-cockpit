@@ -3,8 +3,10 @@
 import { Component, onWillStart, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
-import { _t } from "@web/core/l10n/translation";
-import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
+
+// one colour per meaning: red = act now, orange = to watch, green = fine, grey = information
+const SEVERITY_CLASS = { high: "danger", medium: "warning", low: "secondary" };
+const LEVEL_CLASS = { out: "danger", act: "danger", watch: "warning", ok: "success", none: "secondary" };
 
 export class SeasonCockpitDashboard extends Component {
     static template = "season_cockpit.Dashboard";
@@ -13,13 +15,20 @@ export class SeasonCockpitDashboard extends Component {
     setup() {
         this.orm = useService("orm");
         this.action = useService("action");
-        this.dialog = useService("dialog");
         this.state = useState({ data: null, busy: false });
         onWillStart(() => this.load());
     }
 
     async load() {
         this.state.data = await this.orm.call("season.cockpit.dashboard", "get_data", []);
+    }
+
+    sevClass(severity) {
+        return SEVERITY_CLASS[severity] || "secondary";
+    }
+
+    levelClass(level) {
+        return LEVEL_CLASS[level] || "secondary";
     }
 
     open(model, id) {
@@ -32,10 +41,12 @@ export class SeasonCockpitDashboard extends Component {
         });
     }
 
-    async review(ev, alertId, method) {
-        ev.stopPropagation();
-        await this.orm.call("season.cockpit.alert", method, [[alertId]]);
-        await this.load();
+    openAlerts(filter) {
+        const context = { search_default_open: 1 };
+        if (filter) {
+            context[`search_default_${filter}`] = 1;
+        }
+        this.action.doAction("season_cockpit.action_alert", { additionalContext: context });
     }
 
     async draftPo(ev, alertId) {
@@ -60,44 +71,6 @@ export class SeasonCockpitDashboard extends Component {
             await this.action.doAction("season_cockpit.action_recalculate");
             await this.load();
         } finally {
-            this.state.busy = false;
-        }
-    }
-
-    sendDigest() {
-        this.dialog.add(ConfirmationDialog, {
-            title: _t("Send the summary now"),
-            body: _t("Send the summary to the users to notify now?"),
-            confirm: async () => {
-                this.state.busy = true;
-                try {
-                    const action = await this.orm.call("season.cockpit.digest", "action_send_now", []);
-                    await this.action.doAction(action);
-                } finally {
-                    this.state.busy = false;
-                }
-            },
-            cancel: () => {},
-        });
-    }
-
-    mlTitle(ready) {
-        return ready
-            ? _t("Off: rules. On: ML. The alerts are recalculated at once.")
-            : _t("Train the ML models first (Configuration → Rules vs ML).");
-    }
-
-    async toggleMl(ev, kind) {
-        const input = ev.target;
-        const on = input.checked;
-        this.state.busy = true;
-        try {
-            await this.orm.call("season.cockpit.dashboard", "set_ml", [kind, on]);
-        } catch (e) {
-            input.checked = !on;     // Odoo refused (no model, too few months): the switch goes back
-            throw e;                 // and Odoo shows its message
-        } finally {
-            await this.load();
             this.state.busy = false;
         }
     }

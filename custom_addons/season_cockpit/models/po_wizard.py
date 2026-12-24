@@ -1,4 +1,5 @@
-"""Proposes a draft purchase order for a stock-out or order-by alert.
+"""Proposes a draft purchase order for a stock-out or order-by alert, or for a product
+(the "Order" button of the Statistics page).
 
 The owner sees, and can change, the supplier and the quantity. Confirming
 creates a *draft* purchase order only: it is never confirmed or sent.
@@ -16,21 +17,25 @@ from .alert import format_day, format_number
 
 class SeasonCockpitPoWizard(models.TransientModel):
     _name = "season.cockpit.po.wizard"
-    _description = "Season Cockpit: draft purchase order"
+    _description = "Cockpit: draft purchase order"
 
-    alert_id = fields.Many2one("season.cockpit.alert", required=True, ondelete="cascade")
-    product_id = fields.Many2one("product.product", related="alert_id.product_id")
+    alert_id = fields.Many2one("season.cockpit.alert", ondelete="cascade")
+    product_id = fields.Many2one("product.product", "Product", required=True, readonly=True, ondelete="cascade")
     allowed_partner_ids = fields.Many2many("res.partner", compute="_compute_allowed_partners")
     partner_id = fields.Many2one("res.partner", "Supplier", domain="[('id', 'in', allowed_partner_ids)]")
-    quantity = fields.Float("Quantity", digits="Product Unit of Measure")
+    quantity = fields.Float("Quantity (units)", digits="Product Unit of Measure")
     proposed_partner_id = fields.Many2one("res.partner", "Proposed supplier", readonly=True)
-    proposed_qty = fields.Float("Proposed quantity", readonly=True, digits="Product Unit of Measure")
+    proposed_qty = fields.Float("Proposed quantity (units)", readonly=True, digits="Product Unit of Measure",
+                                help="Covers the expected sales until the delivery plus the coverage set in the settings, minus the stock and the orders on the way; at least the supplier's minimum quantity.")
     options_json = fields.Text(readonly=True)
     options_html = fields.Html("Suppliers compared", compute="_compute_options_html", sanitize=False)
     note = fields.Char(compute="_compute_note")
 
     @api.model_create_multi
     def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get("alert_id") and not vals.get("product_id"):
+                vals["product_id"] = self.env["season.cockpit.alert"].browse(vals["alert_id"]).product_id.id
         records = super().create(vals_list)
         for wiz in records:
             wiz._propose()
@@ -39,8 +44,8 @@ class SeasonCockpitPoWizard(models.TransientModel):
     def _propose(self):
         self.ensure_one()
         alert = self.alert_id
-        best, opts, params = self.env["season.cockpit.engine"]._order_proposal(alert.product_id.id,
-                                                                               alert._order_deadline())
+        deadline = alert._order_deadline() if alert else None
+        best, opts, params = self.env["season.cockpit.engine"]._order_proposal(self.product_id.id, deadline)
         rows = [{
             "partner_id": o["line"].partner_id, "partner": o["line"].partner_name, "lead": o["line"].delay,
             "delay": o["delay"].days, "low": o["delay"].low_confidence, "arrive": o["arrive"].isoformat(),
@@ -50,8 +55,7 @@ class SeasonCockpitPoWizard(models.TransientModel):
         self.write({
             "options_json": json.dumps({"rows": rows, "as_of": params.as_of.isoformat(),
                                         "cover": params.order_cover_open_days,
-                                        "deadline": alert._order_deadline().isoformat()
-                                        if alert._order_deadline() else None}),
+                                        "deadline": deadline.isoformat() if deadline else None}),
             "partner_id": best["line"].partner_id if best else False,
             "proposed_partner_id": best["line"].partner_id if best else False,
             "quantity": best["qty"] if best else 0.0,
@@ -113,25 +117,58 @@ class SeasonCockpitPoWizard(models.TransientModel):
                 deadline=format_day(fields.Date.to_date(deadline), lang) if deadline else "?",
             )
 
+    @api.model
+    def _existing_draft(self, product):
+        """A draft (or sent, not confirmed) purchase order that already contains this product."""
+        return self.env["purchase.order"].search(
+            [("state", "in", ("draft", "sent")), ("order_line.product_id", "=", product.id)],
+            order="id desc", limit=1)
+
+    @api.model
+    def _open_order(self, po):
+        return {"type": "ir.actions.act_window", "res_model": "purchase.order", "res_id": po.id,
+                "view_mode": "form", "views": [(False, "form")], "target": "current"}
+
+    @api.model
+    def _open_for_product(self, product_id):
+        """Open the existing draft order for this product, or propose one (nothing is created yet)."""
+        product = self.env["product.product"].browse(product_id).exists()
+        if not product:
+            raise UserError(_("This product no longer exists."))
+        draft = self._existing_draft(product)
+        if draft:
+            return self._open_order(draft)
+        wizard = self.create({"product_id": product.id})
+        return {"type": "ir.actions.act_window", "res_model": self._name, "res_id": wizard.id,
+                "view_mode": "form", "views": [(False, "form")], "target": "new", "name": _("Draft purchase order")}
+
     def action_create(self):
-        """Create the draft purchase order (never confirmed nor sent) and open it."""
+        """Create the draft purchase order (never confirmed nor sent) and open it.
+
+        Never a second draft: an existing draft for the alert, or for the product, is opened instead.
+        """
         self.ensure_one()
         alert = self.alert_id
-        if alert.draft_purchase_id and alert.draft_purchase_id.state != "cancel":
+        if alert and alert.draft_purchase_id and alert.draft_purchase_id.state != "cancel":
             return alert.action_draft_po()
+        draft = self._existing_draft(self.product_id)
+        if draft:
+            if alert:
+                alert.sudo().draft_purchase_id = draft
+            return self._open_order(draft)
         if not self.partner_id:
             raise UserError(_("Choose a supplier."))
         if self.quantity <= 0:
             raise UserError(_("The quantity must be positive."))
         row = next((r for r in self._rows() if r["partner_id"] == self.partner_id.id), None)
-        line = {"product_id": alert.product_id.id, "product_qty": math.ceil(self.quantity)}
+        line = {"product_id": self.product_id.id, "product_qty": math.ceil(self.quantity)}
         if row:
             line["price_unit"] = row["price"]
         po = self.env["purchase.order"].create({
             "partner_id": self.partner_id.id,
-            "origin": alert.name,
+            "origin": alert.name if alert else _("Cockpit statistics"),
             "order_line": [(0, 0, line)],
         })
-        alert.sudo().draft_purchase_id = po
-        return {"type": "ir.actions.act_window", "res_model": "purchase.order", "res_id": po.id,
-                "view_mode": "form", "views": [(False, "form")], "target": "current"}
+        if alert:
+            alert.sudo().draft_purchase_id = po
+        return self._open_order(po)

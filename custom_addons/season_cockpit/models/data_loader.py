@@ -21,7 +21,7 @@ MOVE_FIELDS = ["state", "date", "product_qty", "location_id", "location_dest_id"
 
 class SeasonCockpitLoader(models.AbstractModel):
     _name = "season.cockpit.loader"
-    _description = "Season Cockpit data loader"
+    _description = "Cockpit data loader"
 
     # ---- time -------------------------------------------------------------
     @api.model
