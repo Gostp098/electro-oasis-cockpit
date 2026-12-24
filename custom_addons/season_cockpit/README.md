@@ -36,8 +36,8 @@ order. Built for the Electro Oasis final-year project (PFE).
   the training period before the test is looked at. The stored model is the one
   that was tested (it has not seen the last 6 months). Every training run creates
   a new version (`sales-N`, `delay-N`); the alerts record the version they used.
-* **Switching on**: two on/off switches (Settings, and the dashboard header for
-  administrators), one for sales and one for delays. Alerts are recalculated as
+* **Switching on**: two on/off switches in Settings (administrators), one for
+  sales and one for delays. Alerts are recalculated as
   soon as a switch changes. The administrator chooses Rules or ML for sales and for
   delays separately in the settings. ML can be chosen only if a model has been
   trained and the shop has at least *ML minimum months* (default 24) of sales.
@@ -65,13 +65,71 @@ compare on simulated data, not how they would do in a real shop.
 
 | Path | Role |
 | --- | --- |
-| `core/` | Plain Python, no Odoo: calendar, statistics, the two predictions, the five alerts |
+| `core/` | Plain Python, no Odoo: calendar, numeric helpers (`stats.py`), the two predictions, the five alerts, the Statistics page calculations (`shop_stats.py`) |
 | `models/data_loader.py` | Loads data **as of** a date, with grouped SQL queries |
 | `models/engine.py` | Runs the calculation, then creates, updates and closes alerts |
 | `models/alert.py` | Alert record, review, French or English explanation |
 | `models/settings.py` | Settings, season calendar, starter estimates |
 | `models/ml_model.py` | Trained ML versions, training, rules-vs-ML comparison |
-| `tests/` | `test_core.py` (pure calculation), `test_engine.py` (through Odoo), `test_ml.py` and `test_ml_runtime.py` (ML) |
+| `models/dashboard.py` | Dashboard data ("what to do today") and supplier reliability |
+| `models/cover.py` | Stock screen: one status rule and colours shared with the dashboard |
+| `models/stats.py` | Statistics page: grouped SQL queries, calls `core/shop_stats.py` |
+| `models/po_wizard.py` | Draft purchase order window, from an alert or from a product |
+| `tests/` | `test_core.py` (pure calculation), `test_engine.py` (through Odoo), `test_ml.py` and `test_ml_runtime.py` (ML), `test_digest.py`, `test_discount.py`, `test_stats.py` (Statistics page) |
+
+## Screens
+
+Visible name **Cockpit** (technical name `season_cockpit`, unchanged). Same rules on
+every screen: product or supplier first, then status, key numbers, dates, actions
+last; red = act now, orange = to watch, green = fine, grey = information, always
+with a word; most urgent first; one main button, starting with a verb.
+
+* **Dashboard**: *To do today* (orders to place and stock to sell off, with
+  urgency, amount at stake and one button), shortest stock (5), other alerts.
+* **Alerts**: Urgency (Act now / To watch / For information), At stake, Your opinion.
+* **Stock**: status of every stored product (Out of stock, Act now = less stock
+  than the watch period, To watch = under 28 open days, Fine, No sales expected),
+  days of stock left in open days, units in stock and on order.
+* **Statistics**, **Discounts**, **Estimates** (with a *Missing* filter);
+  Configuration: Settings, Season calendar, Rules vs ML (administrators).
+
+## Statistics page
+
+Period: this month, last 3 or 12 months, or custom; it always ends at the "as of"
+date at the latest. Category filter (sub-categories included). Compared with the
+same dates one year earlier when the data covers that period (the data starts on
+2 December 2024). Each number opens the records behind it when the user may read
+them: owners have no Sales rights, so for them sales figures are not links.
+
+| Figure | Formula |
+| --- | --- |
+| Orders counted | Sales orders in state *sale* or *done*, dated in the period (shop time). Purchase orders in state *purchase* or *done*, by confirmation date (else order date) |
+| Sales | Σ line subtotal, **tax excluded**, after line discounts, minus returns at their sale price |
+| Units sold | Units ordered − units returned |
+| Cost | Cost recorded on the stock valuation of each delivery (up to the as-of date). Units with no recorded cost use today's product cost: margin labelled **estimated** |
+| Gross margin | Sales − cost. Products with cost 0: **cost missing**, left out of the margin and of the margin ranking |
+| Margin rate | Margin ÷ sales × 100 |
+| Purchases | Σ purchase line subtotal, tax excluded |
+| Stock value | Stock at the end of the period (same figure as the Stock screen) × product cost |
+| Change | (period − same period last year) ÷ last year × 100 |
+| Hero products | Top 5 by margin (default), sales or units, with one sentence on the first |
+| Sold below cost | Σ (cost − sale) on the lines sold below cost: the only real loss |
+| Unsold stock | The open dead-stock alerts and their money tied up (same figures as Alerts) |
+| Missed sales (stock-outs) | Open days that started with no stock × units sold per in-stock open day in the same period × average sale price. Seasonal products: in season and off season separately. Only with at least 20 in-stock open days. An estimate |
+| Orders on the way | Confirmed, not fully received by the as-of date; late if the planned date has passed |
+
+The three "losing money" figures are never added together. *Order* buttons open
+the draft purchase order window for the product (supplier and quantity
+suggested, editable, draft only); if a draft for that product exists it is opened
+instead.
+
+**Limits.** Simulated data: every real product is sold at its list price, costs
+80 % of it and is never sold below cost, so every margin is 20 % and the rankings
+by margin and by sales look alike; nothing is returned and nothing is invoiced.
+In this data each delivery happens on its order day, so "sales by order date"
+(this page) and "sales by delivery date" (the alerts) give the same numbers; in a
+real shop they could differ by a few days at month ends. Missed sales assume
+demand was the same on out-of-stock days as on in-stock days of the same season.
 
 ## "As of" rule
 
@@ -106,7 +164,8 @@ Everything uses only what was known at the end of the as-of day, in shop time
 * A starter estimate counts as "missing" when both numbers are 0 or empty.
 * The 28-day correction of starter estimates starts once the product has 28
   open days since its first stock move.
-* Sales are deliveries to customers net of returns, on the day of the move.
+* Sales (for the forecasts and alerts) are deliveries to customers net of returns,
+  on the day of the move. The Statistics page counts confirmed orders by order date.
 * Data-quality "overdue order" means: promised date before the as-of date and
   still not fully received.
 * The 80th percentile copies numpy's default (linear) method, so that rounding
@@ -125,12 +184,16 @@ reliability drops.
 odoo-bin -c odoo.conf -d <db> -u season_cockpit --test-enable --test-tags season_cockpit --stop-after-init
 ```
 
+52 tests. Each test creates its own small data inside a transaction that is
+rolled back: nothing is left in the database. (Odoo's purchase order numbers are
+not rolled back, so a test that creates an order uses up one number.)
+
 ## Weekly summary by email (n8n)
 
 Odoo prepares the whole email (recipients, French subject, HTML and text body)
 and POSTs it as JSON to an n8n webhook; n8n only sends it.
 
-* **Button** "Envoyer le résumé maintenant": dashboard header and settings (administrators).
+* **Button** "Envoyer le résumé maintenant": settings (administrators).
 * **Every week** (optional): switch on "Send every week automatically"; an hourly
   job sends once on the digest day from the digest time (shop time).
 * **Settings**: users to notify (they need an email address), language,
@@ -157,7 +220,7 @@ and POSTs it as JSON to an n8n webhook; n8n only sends it.
   switched on and one standard price list "Prix public" is created. All customers
   use it by default for **new** sales orders; existing orders are not touched.
   Outside a discount, prices are unchanged.
-* **"Proposer une remise"** on a dead-stock alert (alert form and dashboard): a
+* **"Proposer une remise"** on a dead-stock alert (alert form, dashboard and Statistics): a
   window shows the normal price, the cost, the extra units, a suggested discount
   and a comparison of 10-50 % (price, margin per unit, money if the extra units
   sell). Nothing is created before "Créer la remise".
