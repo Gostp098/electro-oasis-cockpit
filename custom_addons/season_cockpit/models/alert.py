@@ -32,6 +32,14 @@ def format_day(value, lang):
     return format_date(value, "d MMMM yyyy", locale=lang or "en_US")
 
 
+def format_short(value, env):
+    """Date in tables: the user's Odoo date format (30/11/2026 in French), as in Odoo's own lists."""
+    if not value:
+        return ""
+    fmt = env["res.lang"]._lang_get(env.lang or "en_US").date_format or "%m/%d/%Y"
+    return value.strftime(fmt)
+
+
 def format_number(value, lang, digits=0):
     pattern = "#,##0" + ("." + "0" * digits if digits else "")
     return format_decimal(round(value or 0.0, digits), format=pattern, locale=lang or "en_US")
@@ -45,7 +53,7 @@ def _json_default(value):
 
 class SeasonCockpitAlert(models.Model):
     _name = "season.cockpit.alert"
-    _description = "Season Cockpit alert"
+    _description = "Cockpit alert"
     _order = "is_open desc, severity_rank desc, score desc, id desc"
     _rec_name = "name"
 
@@ -57,7 +65,8 @@ class SeasonCockpitAlert(models.Model):
     alert_type = fields.Selection(ALERT_TYPES, "Type", required=True, readonly=True)
     product_id = fields.Many2one("product.product", "Product", readonly=True, ondelete="cascade")
     partner_id = fields.Many2one("res.partner", "Supplier", readonly=True)
-    purchase_id = fields.Many2one("purchase.order", "Purchase order", readonly=True)
+    purchase_id = fields.Many2one("purchase.order", "Related purchase order", readonly=True,
+                                  help="Stock running out: the next order on the way. Data quality: the order whose delivery is overdue.")
     supplierinfo_id = fields.Many2one("product.supplierinfo", "Supplier line", readonly=True, ondelete="set null")
     as_of_date = fields.Date("Calculated as of", readonly=True,
                              help="The alert uses only what was known at the end of this day.")
@@ -83,7 +92,9 @@ class SeasonCockpitAlert(models.Model):
     date_order_by = fields.Date("Order at the latest on", readonly=True)
     suggested_partner_id = fields.Many2one("res.partner", "Suggested supplier", readonly=True)
     suggested_qty = fields.Float("Suggested quantity (units)", readonly=True, digits="Product Unit of Measure")
-    draft_purchase_id = fields.Many2one("purchase.order", "Draft purchase order", readonly=True, copy=False)
+    draft_purchase_id = fields.Many2one("purchase.order", "Purchase order", readonly=True, copy=False,
+                                        help="The order created from this alert (as a draft; it may have been confirmed since).")
+    purchase_state = fields.Selection(related="draft_purchase_id.state", string="Purchase order status")
     discount_id = fields.Many2one("season.cockpit.discount", "Discount", readonly=True, copy=False)
     discount_active = fields.Boolean(compute="_compute_discount_active")
     data_json = fields.Text("Calculation details", readonly=True)

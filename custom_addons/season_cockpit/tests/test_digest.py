@@ -45,7 +45,7 @@ class TestDigest(TransactionCase):
         payload = kw["json"]
         self.assertEqual(payload["to"], "sc_dg_owner@example.com")
         self.assertEqual(payload["lang"], "fr_FR")
-        self.assertIn("Season Cockpit", payload["subject"])
+        self.assertIn("Cockpit", payload["subject"])
         self.assertIn("<h2", payload["html"])
         self.assertEqual(len(payload["alerts"]), self.env["season.cockpit.alert"].search_count([("is_open", "=", True)]))
         self.assertTrue(self.settings.digest_last_ok)

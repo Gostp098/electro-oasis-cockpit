@@ -13,13 +13,14 @@ DAY_FIELDS = ["closed_mon", "closed_tue", "closed_wed", "closed_thu", "closed_fr
 
 class SeasonCockpitSettings(models.Model):
     _name = "season.cockpit.settings"
-    _description = "Season Cockpit settings"
+    _description = "Cockpit settings"
 
-    name = fields.Char(default="Season Cockpit settings", readonly=True)
+    name = fields.Char(default="Cockpit settings", readonly=True)
     as_of_date = fields.Date("Run as of date",
                              help="Calculations use only what was known at the end of this day (shop time). "
                                   "Empty means today.")
-    horizon_days = fields.Integer("Stock-out horizon (days)", default=14)
+    horizon_days = fields.Integer("Watch period (days)", default=14,
+                                  help="A stock-out alert is raised when the stock will run out within this many calendar days.")
     closed_mon = fields.Boolean("Monday")
     closed_tue = fields.Boolean("Tuesday")
     closed_wed = fields.Boolean("Wednesday")
@@ -27,29 +28,37 @@ class SeasonCockpitSettings(models.Model):
     closed_fri = fields.Boolean("Friday")
     closed_sat = fields.Boolean("Saturday")
     closed_sun = fields.Boolean("Sunday", default=True)
-    dead_factor = fields.Float("Dead stock: factor", default=1.5)
-    dead_period_days = fields.Integer("Dead stock: period (days)", default=60)
-    late_threshold_days = fields.Integer("\"Late\" delivery means more than (days)", default=3)
-    min_deliveries = fields.Integer("Minimum deliveries before trusting a supplier's history", default=5)
-    default_delay_open = fields.Integer("Default delay for open orders when history is thin (days)", default=3)
-    default_delay_orderby_pct = fields.Float("Default delay for order-by dates when history is thin (% of lead time)",
+    dead_factor = fields.Float("Dead stock: stock above expected sales (×)", default=1.5,
+                               help="Dead stock = stock and orders on the way above this many times the sales expected over the dead-stock period. 1.5 = 50 % more than needed.")
+    dead_period_days = fields.Integer("Dead stock: period (days)", default=60,
+                                      help="Expected sales over this many calendar days are compared with the stock.")
+    late_threshold_days = fields.Integer("Late delivery: more than (days)", default=3,
+                                         help="A delivery that arrives more than this many days after the planned date counts as late.")
+    min_deliveries = fields.Integer("Deliveries needed to trust a supplier", default=5,
+                                    help="Below this number, the default delays below are used and the forecast is marked uncertain.")
+    default_delay_open = fields.Integer("Default delay of orders on the way (days)", default=3,
+                                        help="Used when the supplier has too few deliveries.")
+    default_delay_orderby_pct = fields.Float("Default delay for order-by dates (% of lead time)",
                                              default=25.0)
-    drop_points = fields.Float("Supplier reliability drop (points)", default=25.0)
-    drop_window = fields.Integer("Supplier reliability: last deliveries compared", default=10)
-    orderby_window_days = fields.Integer("Order-by warning window (days)", default=7)
-    order_cover_open_days = fields.Integer("Order quantity coverage (open days)", default=48)
-    ml_min_months = fields.Integer("Months of sales before ML is offered", default=24)
+    drop_points = fields.Float("Supplier getting worse: rise in late deliveries (points)", default=25.0,
+                               help="Alert when the share of late deliveries over the last deliveries is this many percentage points above the earlier ones.")
+    drop_window = fields.Integer("Supplier getting worse: last deliveries compared", default=10)
+    orderby_window_days = fields.Integer("Warn before the order-by date (days)", default=7,
+                                         help="An order-by alert is raised this many days before the last day to order.")
+    order_cover_open_days = fields.Integer("Suggested order covers (open days)", default=48,
+                                           help="The suggested quantity covers the expected sales of this many open days (days the shop is open).")
+    ml_min_months = fields.Integer("Months of sales needed for ML", default=24)
     notify_user_ids = fields.Many2many("res.users", string="Users to notify")
     lang = fields.Selection("_lang_get", string="Language", default=lambda self: self._default_lang())
-    digest_weekday = fields.Selection(WEEKDAYS, string="Digest day", default="0")
-    digest_time = fields.Float("Digest time", default=8.0)
+    digest_weekday = fields.Selection(WEEKDAYS, string="Day of the summary", default="0")
+    digest_time = fields.Float("Time of the summary", default=8.0, help="Shop time.")
     digest_webhook_url = fields.Char("n8n webhook URL", groups="season_cockpit.group_admin",
                                      help="Production URL of the n8n Webhook node, e.g. http://localhost:5678/webhook/season-cockpit-digest")
     digest_token = fields.Char("Webhook secret (optional)", groups="season_cockpit.group_admin",
                                help="Sent in the X-Season-Cockpit-Token header. Type the same value in the n8n Webhook node "
                                     "(Header Auth). Leave empty if the webhook has no authentication.")
     digest_auto = fields.Boolean("Send every week automatically", default=False,
-                                 help="On the digest day, from the digest time (shop time). Off: only the button sends.")
+                                 help="On the day of the summary, from its time (shop time). Off: only the button sends.")
     digest_last_sent = fields.Datetime("Last summary attempt", readonly=True)
     digest_last_ok = fields.Boolean("Last summary sent", readonly=True)
     digest_last_status = fields.Char("Last summary result", readonly=True)
@@ -60,7 +69,7 @@ class SeasonCockpitSettings(models.Model):
                                   required=True,
                                   help="ML is used only for suppliers with enough deliveries; the others stay on rules.")
     pricelist_id = fields.Many2one("product.pricelist", "Standard price list", readonly=True,
-                                   help="Created by Season Cockpit; discounts are dated rules in this price list.")
+                                   help="Created by Cockpit; discounts are dated rules in this price list.")
     discount_max_pct = fields.Float("Maximum discount (%)", default=40.0)
     discount_allow_below_cost = fields.Boolean("Allow discounts below cost", default=False)
     discount_days = fields.Integer("Default discount length (days)", default=28)
@@ -69,7 +78,7 @@ class SeasonCockpitSettings(models.Model):
     use_ml_delay = fields.Boolean("Use ML for expected arrival", compute="_compute_use_ml", inverse="_inverse_use_ml_delay",
                                   help="Off: rules. On: ML for suppliers with enough deliveries. Alerts are recalculated at once.")
     ml_months = fields.Integer("Months of sales available", compute="_compute_ml_offer")
-    ml_offered = fields.Boolean("ML can be offered", compute="_compute_ml_offer")
+    ml_offered = fields.Boolean("Enough history for ML", compute="_compute_ml_offer")
     ml_sales_version = fields.Char("Sales model", compute="_compute_ml_offer")
     ml_delay_version = fields.Char("Delay model", compute="_compute_ml_offer")
     last_run = fields.Datetime("Last calculation", readonly=True)
@@ -279,7 +288,7 @@ class SeasonCockpitEstimate(models.Model):
                              help="Expected units sold in one month outside the season (seasonal products only).")
     method = fields.Selection([("rule_history", "Last year's sales"), ("rule_starter", "Estimate entered"),
                                ("ml", "Machine learning (ML)")], string="Forecast source", readonly=True)
-    missing = fields.Boolean("Missing estimate", readonly=True,
+    missing = fields.Boolean("Estimate missing", readonly=True,
                              help="No estimate and not enough history: no sales-based alert for this product.")
     last_run_as_of = fields.Date("Checked as of", readonly=True)
 

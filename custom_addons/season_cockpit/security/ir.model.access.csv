@@ -13,3 +13,4 @@ access_ml_model_admin,ml model admin,model_season_cockpit_ml_model,group_admin,1
 access_discount_owner,discount owner,model_season_cockpit_discount,group_owner,1,0,0,0
 access_discount_admin,discount admin,model_season_cockpit_discount,group_admin,1,1,1,1
 access_discount_wizard_owner,discount wizard owner,model_season_cockpit_discount_wizard,group_owner,1,1,1,1
+access_cover_line_owner,cover line owner,model_season_cockpit_cover_line,group_owner,1,1,1,1

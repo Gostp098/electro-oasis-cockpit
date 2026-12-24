@@ -5,23 +5,16 @@
         <field name="tag">season_cockpit.dashboard</field>
     </record>
 
-    <menuitem id="menu_root" name="Season Cockpit" sequence="45" action="action_dashboard"
+    <menuitem id="menu_root" name="Cockpit" sequence="45" action="action_dashboard"
               groups="season_cockpit.group_owner"/>
     <menuitem id="menu_dashboard" name="Dashboard" parent="menu_root" action="action_dashboard" sequence="5"/>
     <menuitem id="menu_alerts" name="Alerts" parent="menu_root" action="action_alert" sequence="10"/>
-    <menuitem id="menu_product_cover" name="Stock cover" parent="menu_root"
-              action="action_product_cover" sequence="20"/>
+    <menuitem id="menu_product_cover" name="Stock" parent="menu_root" action="action_cover_open" sequence="20"/>
     <menuitem id="menu_discounts" name="Discounts" parent="menu_root" action="action_discount" sequence="25"/>
-    <menuitem id="menu_estimates_root" name="Estimates" parent="menu_root" sequence="30"/>
-    <menuitem id="menu_estimates" name="Starter estimates" parent="menu_estimates_root"
-              action="action_estimate_open" sequence="10"/>
-    <menuitem id="menu_estimates_missing" name="Missing estimates" parent="menu_estimates_root"
-              action="action_estimate_missing_open" sequence="20"/>
+    <menuitem id="menu_estimates" name="Estimates" parent="menu_root" action="action_estimate_open" sequence="30"/>
     <menuitem id="menu_config" name="Configuration" parent="menu_root" sequence="90"
               groups="season_cockpit.group_admin"/>
     <menuitem id="menu_settings" name="Settings" parent="menu_config" action="action_settings" sequence="10"/>
     <menuitem id="menu_season" name="Season calendar" parent="menu_config" action="action_season" sequence="20"/>
     <menuitem id="menu_ml" name="Rules vs ML" parent="menu_config" action="action_ml_model" sequence="25"/>
-    <menuitem id="menu_recalculate" name="Recalculate now" parent="menu_config" action="action_recalculate"
-              sequence="30"/>
 </odoo>

@@ -1,4 +1,4 @@
-# Season Cockpit (Odoo 17 Community)
+# Cockpit (Odoo 17 Community)
 
 Tells a small seasonal shop what will run out, what will not sell, and what to
 order. Built for the Electro Oasis final-year project (PFE).

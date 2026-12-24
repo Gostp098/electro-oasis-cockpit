@@ -1,160 +1,141 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
+    <!-- Answers "what must I do today?". Colours always come with a word:
+         red = act now, orange = to watch, green = fine, grey = information. -->
     <t t-name="season_cockpit.Dashboard">
         <div class="o_action o_season_cockpit h-100 overflow-auto bg-view">
             <div t-if="!state.data" class="p-4 text-muted">Loading…</div>
             <div t-else="" class="container-fluid py-3" t-att-class="{'opacity-50': state.busy}">
                 <t t-set="d" t-value="state.data"/>
 
-                <!-- header: as-of date and mode -->
+                <!-- header -->
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-                    <h2 class="mb-0 me-3">Season Cockpit</h2>
-                    <span class="badge text-bg-primary fs-6">
-                        <i class="fa fa-calendar me-1"/> As of <t t-esc="d.as_of"/>
-                    </span>
-                    <span t-if="!d.as_of_is_today" class="badge text-bg-warning fs-6" title="The &quot;Run as of date&quot; setting is set">Fixed date</span>
-                    <span class="badge text-bg-info fs-6"><t t-esc="d.mode"/></span>
+                    <h2 class="mb-0 me-2">Cockpit</h2>
+                    <span class="badge text-bg-primary fs-6"><i class="fa fa-calendar me-1" title="Calculation date"/>As of <t t-esc="d.as_of"/></span>
+                    <span t-if="!d.as_of_is_today" class="badge text-bg-warning fs-6"
+                          title="The calculation date is fixed in the settings">Fixed date</span>
+                    <span class="text-muted small" t-esc="d.mode"/>
                     <span t-if="d.last_run_stale" class="badge text-bg-danger fs-6">
                         Alerts not calculated for this date<t t-if="d.last_run"> (last: <t t-esc="d.last_run"/>)</t>
                     </span>
-                    <div t-if="d.is_admin" class="d-flex align-items-center gap-3 ms-2 border rounded px-2 py-1">
-                        <div class="form-check form-switch mb-0"
-                             t-att-title="mlTitle(d.ml_sales_ready)">
-                            <input class="form-check-input" type="checkbox" id="sc_ml_sales"
-                                   t-att-checked="d.ml_sales" t-att-disabled="state.busy or (!d.ml_sales_ready and !d.ml_sales)"
-                                   t-on-change="(ev) => this.toggleMl(ev, 'sales')"/>
-                            <label class="form-check-label" for="sc_ml_sales">ML sales</label>
-                        </div>
-                        <div class="form-check form-switch mb-0"
-                             t-att-title="mlTitle(d.ml_delay_ready)">
-                            <input class="form-check-input" type="checkbox" id="sc_ml_delay"
-                                   t-att-checked="d.ml_delay" t-att-disabled="state.busy or (!d.ml_delay_ready and !d.ml_delay)"
-                                   t-on-change="(ev) => this.toggleMl(ev, 'delay')"/>
-                            <label class="form-check-label" for="sc_ml_delay">ML delays</label>
-                        </div>
-                    </div>
                     <div class="ms-auto d-flex gap-2">
-                        <button class="btn btn-secondary" t-on-click="() => this.load()"><i class="fa fa-refresh"/> Refresh</button>
-                        <button t-if="d.is_admin" class="btn btn-secondary" t-att-disabled="state.busy"
-                                t-on-click="() => this.sendDigest()"><i class="fa fa-envelope"/> Send the summary now</button>
+                        <button class="btn btn-secondary" t-on-click="() => this.load()"><i class="fa fa-refresh" title="Refresh"/> Refresh</button>
                         <button t-if="d.is_admin" class="btn btn-primary" t-att-disabled="state.busy"
-                                t-on-click="() => this.recalculate()"><i class="fa fa-cogs"/> Recalculate now</button>
+                                t-on-click="() => this.recalculate()"><i class="fa fa-cogs" title="Recalculate"/> Recalculate now</button>
                     </div>
                 </div>
 
                 <div class="row g-3">
-                    <!-- orders to place this week -->
-                    <div class="col-xl-6">
-                        <div class="card h-100">
-                            <div class="card-header fw-bold"><i class="fa fa-shopping-cart me-1"/> Orders to place this week
-                                <span class="badge text-bg-secondary ms-1" t-esc="d.orders.length"/></div>
-                            <div class="card-body p-0">
-                                <table class="table table-sm table-hover mb-0">
-                                    <thead><tr><th>Product</th><th>Supplier</th><th>Order by</th><th class="text-end">Suggested qty</th><th/></tr></thead>
-                                    <tbody>
-                                        <tr t-foreach="d.orders" t-as="o" t-key="o.alert_id" class="cursor-pointer"
-                                            t-on-click="() => this.open('season.cockpit.alert', o.alert_id)">
-                                            <td><t t-esc="o.product"/><div class="small text-muted"><t t-esc="o.type"/><t t-if="o.run_out"> · runs out <t t-esc="o.run_out"/></t></div></td>
-                                            <td><t t-esc="o.supplier"/><i t-if="o.low" class="fa fa-question-circle text-warning ms-1" title="Low confidence"/></td>
-                                            <td><span t-att-class="o.now ? 'badge text-bg-danger' : ''" t-esc="o.order_by"/></td>
-                                            <td class="text-end" t-esc="o.qty"/>
-                                            <td class="text-end text-nowrap">
-                                                <button t-if="!o.draft and o.can_order" class="btn btn-sm btn-primary" title="Propose a draft purchase order"
-                                                        t-on-click="(ev) => this.draftPo(ev, o.alert_id)"><i class="fa fa-shopping-cart"/> Draft order</button>
-                                                <button t-elif="o.draft" class="btn btn-sm btn-secondary" title="Open the draft purchase order"
-                                                        t-on-click="(ev) => this.draftPo(ev, o.alert_id)"><i class="fa fa-file-text-o"/> <t t-esc="o.draft"/></button>
-                                                <span t-else="" class="small text-muted">Covered by orders on the way</span>
-                                            </td>
-                                        </tr>
-                                        <tr t-if="!d.orders.length"><td colspan="5" class="text-muted">Nothing to order this week.</td></tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- stock cover -->
-                    <div class="col-xl-6">
-                        <div class="card h-100">
-                            <div class="card-header fw-bold"><i class="fa fa-cubes me-1"/> Stock cover (open days), lowest first
-                                <a t-if="d.missing_count" href="#" class="badge text-bg-danger ms-1 text-decoration-none"
-                                   t-on-click.prevent="() => this.openList('season_cockpit.action_estimate_missing_open')">
-                                    <t t-esc="d.missing_count"/> missing estimates</a></div>
-                            <div class="card-body p-0 overflow-auto" style="max-height: 24rem;">
-                                <table class="table table-sm table-hover mb-0">
-                                    <thead class="sticky-top bg-view"><tr><th>Product</th><th class="text-end">Stock</th><th class="text-end">On order</th><th class="text-end">Sales / day</th><th class="text-end">Cover</th><th>Method</th></tr></thead>
-                                    <tbody>
-                                        <tr t-foreach="d.cover" t-as="c" t-key="c.product_id" class="cursor-pointer"
-                                            t-on-click="() => this.open('product.product', c.product_id)">
-                                            <td t-esc="c.product"/>
-                                            <td class="text-end" t-esc="c.stock"/>
-                                            <td class="text-end" t-esc="c.on_order"/>
-                                            <td class="text-end" t-esc="c.rate"/>
-                                            <td class="text-end"><span t-att-class="c.level ? 'badge text-bg-' + c.level : ''" t-esc="c.cover"/></td>
-                                            <td t-att-class="c.missing ? 'text-danger small' : 'text-muted small'" t-esc="c.method"/>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- open alerts -->
+                    <!-- to do today -->
                     <div class="col-12">
                         <div class="card">
-                            <div class="card-header fw-bold"><i class="fa fa-bell me-1"/> Open alerts, most important first
-                                <span class="badge text-bg-secondary ms-1" t-esc="d.alerts.length"/></div>
+                            <div class="card-header fw-bold d-flex align-items-center">
+                                <span><i class="fa fa-check-square-o me-1" title="To do"/> To do today</span>
+                                <span class="badge text-bg-secondary ms-2" t-esc="d.todo.length"/>
+                                <a href="#" class="ms-auto small fw-normal" t-on-click.prevent="() => this.openAlerts()">See all alerts</a>
+                            </div>
                             <div class="card-body p-0">
-                                <table class="table table-sm table-hover mb-0">
-                                    <thead><tr><th>Urgency</th><th>Type</th><th>About</th><th class="w-50">Explanation</th><th class="text-end">At stake</th><th>Your opinion</th></tr></thead>
+                                <table class="table table-sm table-hover mb-0 align-middle">
+                                    <thead><tr><th>Product</th><th>Urgency</th><th>What to do</th><th class="text-end">At stake</th><th class="text-end"/></tr></thead>
                                     <tbody>
-                                        <tr t-foreach="d.alerts" t-as="a" t-key="a.id" class="cursor-pointer"
-                                            t-on-click="() => this.open('season.cockpit.alert', a.id)">
-                                            <td><span t-att-class="'badge text-bg-' + (a.severity === 'high' ? 'danger' : a.severity === 'medium' ? 'warning' : 'secondary')" t-esc="a.severity_label"/></td>
-                                            <td t-esc="a.type"/>
-                                            <td><t t-esc="a.target"/><i t-if="a.low" class="fa fa-question-circle text-warning ms-1" title="Low confidence"/>
-                                                <div t-if="a.dead_stock">
-                                                    <button t-if="!a.discount" class="btn btn-sm btn-outline-primary mt-1"
-                                                            t-on-click="(ev) => this.discount(ev, a.id)"><i class="fa fa-tag"/> Propose a discount</button>
-                                                    <button t-else="" class="btn btn-sm btn-link p-0 mt-1"
-                                                            t-on-click="(ev) => this.discount(ev, a.id)"><i class="fa fa-tag"/> <t t-esc="a.discount"/></button>
-                                                </div>
-                                            </td>
-                                            <td class="small"><t t-esc="a.explanation"/></td>
-                                            <td class="text-end text-nowrap" t-esc="a.at_stake"/>
-                                            <td class="text-nowrap">
-                                                <span t-att-class="'badge me-1 text-bg-' + (a.review === 'relevant' ? 'success' : a.review === 'not_relevant' ? 'secondary' : 'light')" t-esc="a.review_label"/>
-                                                <button class="btn btn-sm btn-link p-0 me-1" title="Relevant"
-                                                        t-on-click="(ev) => this.review(ev, a.id, 'action_relevant')"><i class="fa fa-thumbs-up"/></button>
-                                                <button class="btn btn-sm btn-link p-0 text-muted" title="Not relevant"
-                                                        t-on-click="(ev) => this.review(ev, a.id, 'action_not_relevant')"><i class="fa fa-thumbs-down"/></button>
+                                        <tr t-foreach="d.todo" t-as="t" t-key="t.alert_id" class="cursor-pointer"
+                                            t-on-click="() => this.open('season.cockpit.alert', t.alert_id)">
+                                            <td><t t-esc="t.product"/></td>
+                                            <td><span t-att-class="'badge text-bg-' + this.sevClass(t.severity)" t-esc="t.severity_label"/></td>
+                                            <td><t t-esc="t.what"/>
+                                                <span t-if="t.low" class="badge text-bg-warning ms-1"
+                                                      title="Too few deliveries from this supplier: a default delay is used">Uncertain forecast</span></td>
+                                            <td class="text-end text-nowrap" t-esc="t.at_stake"/>
+                                            <td class="text-end text-nowrap">
+                                                <t t-if="t.kind === 'order'">
+                                                    <button t-if="!t.draft and t.can_order" class="btn btn-sm btn-primary"
+                                                            t-on-click="(ev) => this.draftPo(ev, t.alert_id)"><i class="fa fa-shopping-cart" title="Order"/> Create a draft purchase order</button>
+                                                    <button t-elif="t.draft" class="btn btn-sm btn-secondary"
+                                                            t-on-click="(ev) => this.draftPo(ev, t.alert_id)"><i class="fa fa-file-text-o" title="Open"/> Open <t t-esc="t.draft"/></button>
+                                                </t>
+                                                <t t-else="">
+                                                    <button t-if="!t.discount" class="btn btn-sm btn-primary"
+                                                            t-on-click="(ev) => this.discount(ev, t.alert_id)"><i class="fa fa-tag" title="Discount"/> Propose a discount</button>
+                                                    <button t-else="" class="btn btn-sm btn-secondary"
+                                                            t-on-click="(ev) => this.discount(ev, t.alert_id)"><i class="fa fa-tag" title="Discount"/> Open <t t-esc="t.discount"/></button>
+                                                </t>
                                             </td>
                                         </tr>
-                                        <tr t-if="!d.alerts.length"><td colspan="6" class="text-muted">No open alert.</td></tr>
+                                        <tr t-if="!d.todo.length"><td colspan="5" class="text-muted p-3">Nothing to do today: no order to place and no stock to sell off.</td></tr>
                                     </tbody>
                                 </table>
                             </div>
                         </div>
                     </div>
 
-                    <!-- supplier reliability -->
-                    <div class="col-xl-8">
-                        <div class="card">
-                            <div class="card-header fw-bold"><i class="fa fa-truck me-1"/> Supplier reliability</div>
+                    <!-- shortest stock -->
+                    <div class="col-xl-7">
+                        <div class="card h-100">
+                            <div class="card-header fw-bold d-flex align-items-center">
+                                <span><i class="fa fa-cubes me-1" title="Stock"/> Shortest stock</span>
+                                <a t-if="d.missing_count" href="#" class="badge text-bg-danger ms-2 text-decoration-none"
+                                   t-on-click.prevent="() => this.openList('season_cockpit.action_estimate_missing_open')">
+                                    <t t-esc="d.missing_count"/> estimates missing</a>
+                                <a href="#" class="ms-auto small fw-normal" t-on-click.prevent="() => this.openList('season_cockpit.action_cover_open')">See all stock</a>
+                            </div>
                             <div class="card-body p-0">
-                                <table class="table table-sm table-hover mb-0">
-                                    <thead><tr><th>Supplier</th><th class="text-end">Deliveries</th><th class="text-end">Share late</th><th class="text-end">Usual delay (days)</th><th/></tr></thead>
+                                <table class="table table-sm table-hover mb-0 align-middle">
+                                    <thead><tr><th>Product</th><th>Status</th><th class="text-end">Days of stock left</th><th class="text-end">In stock (units)</th><th class="text-end">On order (units)</th></tr></thead>
+                                    <tbody>
+                                        <tr t-foreach="d.cover_top" t-as="c" t-key="c.product_id" class="cursor-pointer"
+                                            t-on-click="() => this.open('product.product', c.product_id)">
+                                            <td t-esc="c.product"/>
+                                            <td><span t-att-class="'badge text-bg-' + this.levelClass(c.level)" t-esc="c.level_label"/></td>
+                                            <td class="text-end" t-esc="c.cover"/>
+                                            <td class="text-end" t-esc="c.stock"/>
+                                            <td class="text-end" t-esc="c.on_order"/>
+                                        </tr>
+                                        <tr t-if="!d.cover_top.length"><td colspan="5" class="text-muted p-3">No stored product.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- other alerts -->
+                    <div class="col-xl-5">
+                        <div class="card h-100">
+                            <div class="card-header fw-bold"><i class="fa fa-bell me-1" title="Alerts"/> Other alerts</div>
+                            <div class="card-body p-0">
+                                <table class="table table-sm table-hover mb-0 align-middle">
+                                    <tbody>
+                                        <tr t-foreach="d.other_alerts" t-as="o" t-key="o.type" class="cursor-pointer"
+                                            t-on-click="() => this.openAlerts(o.filter)">
+                                            <td t-esc="o.label"/>
+                                            <td class="text-end"><span class="badge text-bg-secondary" t-esc="o.count"/></td>
+                                        </tr>
+                                        <tr t-if="!d.other_alerts.length"><td class="text-muted p-3">No supplier or data alert.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- supplier reliability (moves to Statistics later) -->
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header fw-bold"><i class="fa fa-truck me-1" title="Suppliers"/> Supplier reliability</div>
+                            <div class="card-body p-0">
+                                <table class="table table-sm table-hover mb-0 align-middle">
+                                    <thead><tr><th>Supplier</th><th>Status</th><th class="text-end">Deliveries known</th><th class="text-end">Late deliveries (%)</th><th class="text-end">Usual delay (days)</th></tr></thead>
                                     <tbody>
                                         <tr t-foreach="d.suppliers" t-as="s" t-key="s.partner_id" class="cursor-pointer"
                                             t-on-click="() => this.open('res.partner', s.partner_id)">
                                             <td t-esc="s.name"/>
+                                            <td>
+                                                <span t-if="s.drop" class="badge text-bg-danger me-1">Getting worse</span>
+                                                <span t-if="s.low" class="badge text-bg-warning me-1"
+                                                      title="Too few deliveries: a default delay is used">Uncertain forecast</span>
+                                                <span t-if="!s.drop and !s.low" class="badge text-bg-success">Fine</span>
+                                            </td>
                                             <td class="text-end" t-esc="s.deliveries"/>
                                             <td class="text-end" t-esc="s.late_share"/>
                                             <td class="text-end" t-esc="s.usual_delay"/>
-                                            <td>
-                                                <span t-if="s.low" class="badge text-bg-warning me-1" title="Too few deliveries: a default delay is used">Low confidence</span>
-                                                <span t-if="s.drop" class="badge text-bg-danger">Reliability drop</span>
-                                            </td>
                                         </tr>
                                     </tbody>
                                 </table>

@@ -42,20 +42,20 @@
         <field name="arch" type="xml">
             <tree string="Discounts" create="false" decoration-muted="state in ('ended', 'cancelled')"
                   decoration-success="state == 'running'">
-                <field name="name"/>
                 <field name="product_id"/>
-                <field name="percent"/>
-                <field name="currency_id" column_invisible="1"/>
-                <field name="list_price" widget="monetary"/>
-                <field name="new_price" widget="monetary"/>
-                <field name="date_start"/>
-                <field name="date_end"/>
                 <field name="state" widget="badge" decoration-success="state == 'running'"
                        decoration-info="state == 'planned'"/>
-                <field name="rate_before"/>
-                <field name="rate_during"/>
-                <field name="change_pct"/>
-                <field name="stock_now"/>
+                <field name="percent" class="text-end"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="list_price" widget="monetary" optional="hide"/>
+                <field name="new_price" widget="monetary"/>
+                <field name="change_pct" class="text-end"/>
+                <field name="rate_before" optional="hide"/>
+                <field name="rate_during" optional="hide"/>
+                <field name="stock_now" class="text-end" optional="show"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="name" optional="hide"/>
             </tree>
         </field>
     </record>
@@ -74,7 +74,7 @@
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_open_pricelist" type="object" class="oe_stat_button" icon="fa-list"
-                                string="Price list"/>
+                                string="See the price list"/>
                     </div>
                     <widget name="web_ribbon" title="Cancelled" bg_color="text-bg-secondary" invisible="not cancelled"/>
                     <div class="oe_title"><h1><field name="name"/></h1></div>
@@ -106,6 +106,22 @@
                     <p><field name="effect_note" nolabel="1"/></p>
                 </sheet>
             </form>
+        </field>
+    </record>
+
+    <record id="view_discount_search" model="ir.ui.view">
+        <field name="name">season.cockpit.discount.search</field>
+        <field name="model">season.cockpit.discount</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_id"/>
+                <filter name="current" string="Planned or running" domain="[('state', 'in', ('planned', 'running'))]"/>
+                <filter name="running" string="Running" domain="[('state', '=', 'running')]"/>
+                <filter name="ended" string="Ended or cancelled" domain="[('state', 'in', ('ended', 'cancelled'))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
         </field>
     </record>
 

@@ -41,12 +41,17 @@
                 <header>
                     <!-- one main button: what to do about this alert -->
                     <field name="draft_purchase_id" invisible="1"/>
+                    <field name="purchase_state" invisible="1"/>
                     <field name="discount_active" invisible="1"/>
                     <button name="action_draft_po" type="object" string="Create a draft purchase order"
                             class="btn-primary" icon="fa-shopping-cart"
-                            invisible="alert_type not in ('stockout', 'orderby') or draft_purchase_id or not suggested_qty"/>
+                            invisible="alert_type not in ('stockout', 'orderby') or not suggested_qty or (draft_purchase_id and purchase_state != 'cancel')"/>
                     <button name="action_draft_po" type="object" string="Open the draft purchase order"
-                            class="btn-primary" icon="fa-shopping-cart" invisible="not draft_purchase_id"/>
+                            class="btn-primary" icon="fa-shopping-cart"
+                            invisible="not draft_purchase_id or purchase_state not in ('draft', 'sent')"/>
+                    <button name="action_draft_po" type="object" string="Open the purchase order"
+                            class="btn-primary" icon="fa-shopping-cart"
+                            invisible="not draft_purchase_id or purchase_state in ('draft', 'sent', 'cancel')"/>
                     <button name="action_discount" type="object" string="Propose a discount"
                             class="btn-primary" icon="fa-tag" invisible="alert_type != 'dead_stock' or discount_active"/>
                     <button name="action_discount" type="object" string="Open the discount"

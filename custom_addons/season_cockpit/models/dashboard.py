@@ -4,20 +4,21 @@ from datetime import timedelta
 from odoo import _, api, models
 from odoo.exceptions import AccessError
 
-from .alert import format_day, format_number
+from .alert import format_number, format_short
+from .cover import cover_rows
 
 WEEK = 6   # "this week" = order-by date within the next 7 days (as-of day included), or passed
 
 
 class SeasonCockpitDashboard(models.AbstractModel):
     _name = "season.cockpit.dashboard"
-    _description = "Season Cockpit dashboard"
+    _description = "Cockpit dashboard"
 
     @api.model
     def set_ml(self, kind, on):
         """Dashboard switch: ML on/off for 'sales' or 'delay' (admin only; alerts are recalculated)."""
         if not self.env.user.has_group("season_cockpit.group_admin"):
-            raise AccessError(_("Only a Season Cockpit administrator can switch between rules and ML."))
+            raise AccessError(_("Only a Cockpit administrator can switch between rules and ML."))
         field = {"sales": "sales_mode", "delay": "delay_mode"}[kind]
         self.env["season.cockpit.settings"]._get().write({field: "ml" if on else "rules"})
         return True
@@ -25,21 +26,27 @@ class SeasonCockpitDashboard(models.AbstractModel):
     @api.model
     def get_data(self):
         if not self.env.user.has_group("season_cockpit.group_owner"):
-            raise AccessError(_("Only Season Cockpit users can open the dashboard."))
+            raise AccessError(_("Only Cockpit users can open the dashboard."))
         lang = self.env.lang or "en_US"
         engine = self.env["season.cockpit.engine"]
         settings = self.env["season.cockpit.settings"]._get()
         out, params, inputs = engine._compute()
         as_of = params.as_of
-        day = lambda v: format_day(v, lang) if v else ""
+        day = lambda v: format_short(v, self.env)
         num = lambda v, digits=0: format_number(v, lang, digits)
         cur = self.env.company.currency_id.name or ""
         sel = lambda model, field: dict(self.env[model]._fields[field]._description_selection(self.env))
         types, sevs = sel("season.cockpit.alert", "alert_type"), sel("season.cockpit.alert", "severity")
         reviews, methods = sel("season.cockpit.alert", "review_state"), sel("season.cockpit.alert", "method")
+        levels = sel("season.cockpit.cover.line", "level")
 
         # access is checked by this search; names of related records (purchase orders...) are read with sudo
         alerts = self.env["season.cockpit.alert"].search([("is_open", "=", True)]).sudo()   # most important first
+
+        def order_label(po):
+            if not po or po.state == "cancel":
+                return ""
+            return (_("Draft %s", po.name) if po.state in ("draft", "sent") else _("Order %s", po.name))
 
         # ---- orders to place this week -----------------------------------
         orders = []
@@ -52,19 +59,54 @@ class SeasonCockpitDashboard(models.AbstractModel):
                 "type": types.get(a.alert_type),
                 "product": a.product_id.display_name,
                 "supplier": a.suggested_partner_id.name or "",
-                "order_by": _("Now") if now else day(a.date_order_by),
+                "order_by": _("Today") if now else day(a.date_order_by),
                 "now": now,
                 "sort": a.date_order_by.isoformat() if a.date_order_by else "",
                 "qty": num(a.suggested_qty) if a.suggested_qty else "",
                 "run_out": day(a.date_run_out),
                 "low": a.low_confidence,
                 "can_order": bool(a.suggested_qty),     # 0 = already covered by orders on the way
-                "draft": a.draft_purchase_id.name if a.draft_purchase_id and a.draft_purchase_id.state != "cancel"
-                else "",
+                "draft": order_label(a.draft_purchase_id),
+                "confirmed": bool(a.draft_purchase_id) and a.draft_purchase_id.state in ("purchase", "done"),
+                "severity": a.severity, "severity_label": sevs.get(a.severity), "at_stake": a.score_label or "",
             })
         orders.sort(key=lambda o: (not o["now"], o["sort"]))
 
-        # ---- open alerts ------------------------------------------------------
+        # ---- what to do today: orders, then dead stock to sell off -------
+        todo = []
+        a_name = lambda o: alerts.browse(o["alert_id"]).draft_purchase_id.name
+        for o in orders:
+            if o["draft"]:
+                what = (_("Already ordered: %(order)s", order=a_name(o)) if o["confirmed"] else
+                        _("Draft order %(order)s created: check it and confirm it", order=a_name(o)))
+            elif o["can_order"]:
+                what = (_("Order %(qty)s units from %(supplier)s today", qty=o["qty"], supplier=o["supplier"])
+                        if o["now"] else
+                        _("Order %(qty)s units from %(supplier)s by %(day)s", qty=o["qty"], supplier=o["supplier"],
+                          day=o["order_by"]))
+            else:
+                what = _("Nothing to order: covered by the orders on the way")
+            todo.append(dict(o, kind="order", what=what, low=o["low"]))
+        for a in alerts.filtered(lambda a: a.alert_type == "dead_stock"):
+            todo.append({
+                "alert_id": a.id, "kind": "discount", "product": a.product_id.display_name,
+                "severity": a.severity, "severity_label": sevs.get(a.severity), "at_stake": a.score_label or "",
+                "what": _("%(units)s units more than expected sales: sell them off",
+                          units=num(a._data().get("excess", 0))),
+                "discount": a.discount_id.name if a.discount_active else "", "low": False,
+            })
+        rank = {"high": 0, "medium": 1, "low": 2}
+        todo.sort(key=lambda t: rank.get(t["severity"], 3))   # stable: orders keep their date order
+
+        # ---- other open alerts, counted by type ----------------------------
+        others = {}
+        for a in alerts.filtered(lambda a: a.alert_type in ("supplier_drop", "data_quality")):
+            others.setdefault(a.alert_type, 0)
+            others[a.alert_type] += 1
+        other_alerts = [{"type": t, "label": types.get(t), "count": n,
+                         "filter": "supplier" if t == "supplier_drop" else "dq"} for t, n in others.items()]
+
+        # ---- all open alerts (the weekly email lists them) -----------------
         alert_rows = [{
             "id": a.id,
             "type": types.get(a.alert_type),
@@ -84,24 +126,16 @@ class SeasonCockpitDashboard(models.AbstractModel):
             "discount": a.discount_id.name if a.discount_active else "",
         } for a in alerts]
 
-        # ---- stock cover, lowest first --------------------------------------
-        cover = []
-        for p in inputs.products:
-            info = out.products[p.id]
-            cover.append({
-                "product_id": p.id,
-                "product": p.name,
-                "stock": num(p.stock),
-                "on_order": num(info.on_order) if info.on_order else "",
-                "rate": num(info.rate, 2) if info.method else "",
-                "cover": num(info.cover, 0) if info.cover is not None else "",
-                "cover_value": info.cover,
-                "level": ("danger" if info.cover is not None and info.cover < params.horizon_days * 6 / 7
-                          else "warning" if info.cover is not None and info.cover < 28 else ""),
-                "method": methods.get(info.method, "") if info.method else _("Missing estimate"),
-                "missing": info.method is None,
-            })
-        cover.sort(key=lambda c: (c["cover_value"] is None, c["cover_value"] or 0.0, c["product"]))
+        # ---- stock cover: same rows and colours as the Stock screen ----------
+        cover = [{
+            "product_id": r["product_id"], "product": r["product"],
+            "stock": num(r["stock"]), "on_order": num(r["on_order"]),
+            "rate": num(r["rate"], 2) if r["method"] else "",
+            "cover": num(r["cover"]) if r["cover"] is not None else "",
+            "level": r["level"], "level_label": levels.get(r["level"]),
+            "method": methods.get(r["method"], "") if r["method"] else _("Estimate missing"),
+            "missing": r["method"] is None,
+        } for r in cover_rows(out, params, inputs)]
 
         # ---- supplier reliability --------------------------------------------
         arrival = engine._arrival_model(inputs, params)
@@ -121,10 +155,10 @@ class SeasonCockpitDashboard(models.AbstractModel):
                 "low": delay.low_confidence,
                 "drop": partner.id in drop,
             })
-        suppliers.sort(key=lambda s: (-s["deliveries"], s["name"]))
+        suppliers.sort(key=lambda s: (not s["drop"], -s["deliveries"], s["name"]))
 
         modes = sel("season.cockpit.settings", "sales_mode")
-        mode = _("Sales: %(sales)s · Delays: %(delays)s", sales=modes.get(settings.sales_mode, ""),
+        mode = _("Forecasts: sales %(sales)s · delays %(delays)s", sales=modes.get(settings.sales_mode, ""),
                  delays=modes.get(settings.delay_mode, ""))
         return {
             "as_of": day(as_of),
@@ -138,9 +172,12 @@ class SeasonCockpitDashboard(models.AbstractModel):
             "ml_sales_ready": bool(settings.ml_offered and settings.ml_sales_version),
             "ml_delay_ready": bool(settings.ml_offered and settings.ml_delay_version),
             "horizon": params.horizon_days,
+            "todo": todo,
+            "other_alerts": other_alerts,
             "orders": orders,
             "alerts": alert_rows,
             "cover": cover,
+            "cover_top": cover[:5],
             "suppliers": suppliers,
             "missing_count": sum(1 for c in cover if c["missing"]),
         }

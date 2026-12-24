@@ -15,6 +15,7 @@ from markupsafe import Markup, escape
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.osv import expression
 
 from ..core.calendar import OpenCalendar
 from .alert import format_day, format_number
@@ -39,7 +40,7 @@ def suggested_percent(avail, expected, price, cost, max_pct, allow_below_cost):
 
 class SeasonCockpitDiscount(models.Model):
     _name = "season.cockpit.discount"
-    _description = "Season Cockpit discount"
+    _description = "Cockpit discount"
     _order = "date_start desc, id desc"
 
     name = fields.Char(compute="_compute_name", store=True)
@@ -51,20 +52,25 @@ class SeasonCockpitDiscount(models.Model):
     list_price = fields.Float("Normal price", readonly=True, digits="Product Price")
     new_price = fields.Float("Discounted price", readonly=True, digits="Product Price")
     cost = fields.Float("Cost", readonly=True, digits="Product Price")
-    excess_units = fields.Float("Extra units when created", readonly=True)
+    excess_units = fields.Float("Extra units when created", readonly=True,
+                                help="Units of stock above the expected sales when the discount was created.")
     pricelist_item_id = fields.Many2one("product.pricelist.item", "Price rule", readonly=True, ondelete="set null")
     cancelled = fields.Boolean(readonly=True)
     date_cancelled = fields.Date("Cancelled on", readonly=True)
     currency_id = fields.Many2one(related="product_id.currency_id")
     state = fields.Selection([("planned", "Planned"), ("running", "Running"), ("ended", "Ended"),
-                              ("cancelled", "Cancelled")], compute="_compute_effect")
+                              ("cancelled", "Cancelled")], "Status", compute="_compute_effect",
+                             search="_search_state")
     # effect, measured from real sales up to the as-of date
-    rate_before = fields.Float("Sold per open day before", compute="_compute_effect", digits=(16, 2))
-    rate_during = fields.Float("Sold per open day during", compute="_compute_effect", digits=(16, 2))
-    units_during = fields.Float("Units sold during", compute="_compute_effect")
+    rate_before = fields.Float("Sold per open day before (units)", compute="_compute_effect", digits=(16, 2),
+                               help="Average units sold per open day over the dead-stock period before the discount.")
+    rate_during = fields.Float("Sold per open day during (units)", compute="_compute_effect", digits=(16, 2),
+                               help="Average units sold per open day since the discount started, up to the as-of date.")
+    units_during = fields.Float("Sold during the discount (units)", compute="_compute_effect")
     days_during = fields.Integer("Open days measured", compute="_compute_effect")
-    change_pct = fields.Float("Change in sales (%)", compute="_compute_effect", digits=(16, 0))
-    stock_now = fields.Float("Stock now", compute="_compute_effect")
+    change_pct = fields.Float("Change in sales (%)", compute="_compute_effect", digits=(16, 0),
+                              help="(sold per open day during − before) ÷ before × 100.")
+    stock_now = fields.Float("In stock now (units)", compute="_compute_effect")
     effect_note = fields.Char("Effect", compute="_compute_effect")
 
     @api.depends("percent", "product_id")
@@ -72,6 +78,23 @@ class SeasonCockpitDiscount(models.Model):
         for rec in self:
             rec.name = "-%s %% %s" % (format_number(rec.percent, "en_US", 0), rec.product_id.default_code
                                       or rec.product_id.name or "")
+
+    def _search_state(self, operator, value):
+        """Same rule as _compute_effect, at the "Run as of date", so the list filters match what is shown."""
+        as_of = self.env["season.cockpit.loader"]._as_of_date()
+        by_state = {
+            "cancelled": [("cancelled", "=", True)],
+            "planned": [("cancelled", "=", False), ("date_start", ">", as_of)],
+            "running": [("cancelled", "=", False), ("date_start", "<=", as_of), ("date_end", ">=", as_of)],
+            "ended": [("cancelled", "=", False), ("date_end", "<", as_of)],
+        }
+        if operator not in ("=", "!=", "in", "not in"):
+            raise UserError(_("This filter is not supported on the discount status."))
+        states = [value] if isinstance(value, str) else list(value or [])
+        domain = expression.OR([by_state[st] for st in states if st in by_state]) if states else expression.FALSE_DOMAIN
+        if operator in ("!=", "not in"):
+            domain = ["!"] + expression.normalize_domain(domain)
+        return domain
 
     def _compute_effect(self):
         loader = self.env["season.cockpit.loader"]
@@ -108,7 +131,7 @@ class SeasonCockpitDiscount(models.Model):
     def action_cancel(self):
         """End the discount now: the price rule is deleted, the record is kept for the history."""
         if not self.env.user.has_group("season_cockpit.group_owner"):
-            raise AccessError(_("Only Season Cockpit users can cancel a discount."))
+            raise AccessError(_("Only Cockpit users can cancel a discount."))
         as_of = self.env["season.cockpit.loader"]._as_of_date()
         for rec in self.filtered(lambda r: not r.cancelled):
             rec.pricelist_item_id.sudo().unlink()
@@ -124,14 +147,15 @@ class SeasonCockpitDiscount(models.Model):
 
 class SeasonCockpitDiscountWizard(models.TransientModel):
     _name = "season.cockpit.discount.wizard"
-    _description = "Season Cockpit: propose a discount"
+    _description = "Cockpit: propose a discount"
 
     alert_id = fields.Many2one("season.cockpit.alert", required=True, ondelete="cascade")
     product_id = fields.Many2one("product.product", related="alert_id.product_id")
     currency_id = fields.Many2one(related="product_id.currency_id")
     list_price = fields.Float("Normal price", readonly=True, digits="Product Price")
     cost = fields.Float("Cost", readonly=True, digits="Product Price")
-    excess = fields.Float("Extra units", readonly=True)
+    excess = fields.Float("Extra units", readonly=True,
+                          help="Units of stock above the expected sales over the dead-stock period.")
     proposed_percent = fields.Float("Suggested discount (%)", readonly=True, digits=(16, 0))
     percent = fields.Float("Discount (%)", digits=(16, 0))
     new_price = fields.Float("Discounted price", compute="_compute_new_price", digits="Product Price")
@@ -204,7 +228,7 @@ class SeasonCockpitDiscountWizard(models.TransientModel):
             raise UserError(_("The end date must be on or after the start date."))
         if self.new_price < self.cost and not settings.discount_allow_below_cost:
             raise UserError(_("At %(pct)s %% the price (%(price)s) would be below cost (%(cost)s). Choose a smaller "
-                              "discount, or allow selling below cost in Season Cockpit settings.",
+                              "discount, or allow selling below cost in Cockpit settings.",
                               pct=format_number(self.percent, self.env.lang),
                               price=format_number(self.new_price, self.env.lang, 2),
                               cost=format_number(self.cost, self.env.lang, 2)))
@@ -220,7 +244,7 @@ class SeasonCockpitDiscountWizard(models.TransientModel):
         """Create the dated price rule in the standard price list, and the discount record."""
         self.ensure_one()
         if not self.env.user.has_group("season_cockpit.group_owner"):
-            raise AccessError(_("Only Season Cockpit users can create a discount."))
+            raise AccessError(_("Only Cockpit users can create a discount."))
         self._check()
         settings = self.env["season.cockpit.settings"]._get()
         pricelist = settings._ensure_pricelist()

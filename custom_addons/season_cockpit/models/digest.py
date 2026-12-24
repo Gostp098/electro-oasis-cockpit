@@ -29,7 +29,7 @@ SEV_COLOR = {"high": "#c0392b", "medium": "#d68910", "low": "#7f8c8d"}
 
 class SeasonCockpitDigest(models.AbstractModel):
     _name = "season.cockpit.digest"
-    _description = "Season Cockpit weekly summary"
+    _description = "Cockpit weekly summary"
 
     # ---- content ------------------------------------------------------------
     @api.model
@@ -63,7 +63,7 @@ class SeasonCockpitDigest(models.AbstractModel):
         counts = {}
         for a in alerts:
             counts[a["type"]] = counts.get(a["type"], 0) + 1
-        subject = _("Season Cockpit – summary as of %(day)s (%(n)s open alerts)", day=data["as_of"], n=len(alerts))
+        subject = _("Cockpit – summary as of %(day)s (%(n)s open alerts)", day=data["as_of"], n=len(alerts))
         return {
             "source": "season_cockpit",
             "format": 1,
@@ -90,7 +90,7 @@ class SeasonCockpitDigest(models.AbstractModel):
     def _html(self, shop, data, counts, url):
         e = escape
         h = Markup('<div style="font-family:Arial,sans-serif;font-size:14px;color:#222;max-width:760px">')
-        h += Markup("<h2 style=\"margin:0 0 4px\">%s</h2>") % _("Season Cockpit – %(shop)s", shop=shop)
+        h += Markup("<h2 style=\"margin:0 0 4px\">%s</h2>") % _("Cockpit – %(shop)s", shop=shop)
         h += Markup('<p style="margin:0 0 12px;color:#555">%s · %s</p>') % (
             _("As of %(day)s", day=data["as_of"]), data["mode"])
         if counts:
@@ -128,12 +128,12 @@ class SeasonCockpitDigest(models.AbstractModel):
                 "%(n)s product(s) have no sales estimate: no alert can be calculated for them.", n=data["missing_count"])
         h += Markup('<p style="margin-top:18px"><a href="%s">%s</a></p>') % (url, _("Open the dashboard"))
         h += Markup('<p style="color:#888;font-size:12px">%s</p></div>') % _(
-            "Sent by Season Cockpit (Odoo). Forecasts are estimates: check before ordering.")
+            "Sent by Cockpit (Odoo). Forecasts are estimates: check before ordering.")
         return str(h)
 
     @api.model
     def _text(self, shop, data, counts, url):
-        lines = [_("Season Cockpit – %(shop)s", shop=shop), _("As of %(day)s", day=data["as_of"]), ""]
+        lines = [_("Cockpit – %(shop)s", shop=shop), _("As of %(day)s", day=data["as_of"]), ""]
         lines.append(_("Orders to place this week"))
         for o in data["orders"] or []:
             lines.append("- %s / %s / %s / %s" % (o["product"], o["supplier"], o["order_by"],
@@ -155,12 +155,12 @@ class SeasonCockpitDigest(models.AbstractModel):
         settings = self.env["season.cockpit.settings"]._get()
         url = (settings.digest_webhook_url or "").strip()
         if not url:
-            raise UserError(_("Set the n8n webhook URL in Season Cockpit settings first."))
+            raise UserError(_("Set the n8n webhook URL in Cockpit settings first."))
         if not url.lower().startswith(("http://", "https://")):
             raise UserError(_("The n8n webhook URL must start with http:// or https://."))
         payload = self._build()
         if not payload["recipients"]:
-            raise UserError(_("Choose at least one user to notify who has an email address (Season Cockpit settings)."))
+            raise UserError(_("Choose at least one user to notify who has an email address (Cockpit settings)."))
         token = (settings.digest_token or "").strip()
         headers = {TOKEN_HEADER: token} if token else {}
         try:
@@ -171,7 +171,7 @@ class SeasonCockpitDigest(models.AbstractModel):
                               err=e.__class__.__name__)) from e
         if resp.status_code in (401, 403):
             self._log(settings, False, _("n8n answered HTTP %s", resp.status_code))
-            raise UserError(_("n8n refused the webhook secret (HTTP %(code)s). The secret in Season Cockpit settings "
+            raise UserError(_("n8n refused the webhook secret (HTTP %(code)s). The secret in Cockpit settings "
                               "must be exactly the value of the Header Auth credential of the n8n Webhook node.",
                               code=resp.status_code))
         if resp.status_code == 404:
@@ -189,13 +189,13 @@ class SeasonCockpitDigest(models.AbstractModel):
     def _log(self, settings, ok, message):
         settings.sudo().write({"digest_last_sent": fields.Datetime.now(), "digest_last_ok": ok,
                                "digest_last_status": message})
-        (_logger.info if ok else _logger.warning)("Season Cockpit summary: %s", message)
+        (_logger.info if ok else _logger.warning)("Cockpit summary: %s", message)
 
     @api.model
     def action_send_now(self):
         """'Envoyer le résumé maintenant' (administrators)."""
         if not self.env.user.has_group("season_cockpit.group_admin"):
-            raise AccessError(_("Only a Season Cockpit administrator can send the summary."))
+            raise AccessError(_("Only a Cockpit administrator can send the summary."))
         payload = self._send()
         msg = _("Summary sent to n8n for %(to)s.", to=payload["to"])
         if payload["recipients_without_email"]:
@@ -221,4 +221,4 @@ class SeasonCockpitDigest(models.AbstractModel):
         try:
             self._send()
         except Exception:                       # logged in the settings; the cron must not fail
-            _logger.exception("Season Cockpit: weekly summary not sent")
+            _logger.exception("Cockpit: weekly summary not sent")

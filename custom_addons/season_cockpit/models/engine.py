@@ -16,7 +16,7 @@ _logger = logging.getLogger(__name__)
 
 class SeasonCockpitEngine(models.AbstractModel):
     _name = "season.cockpit.engine"
-    _description = "Season Cockpit calculation"
+    _description = "Cockpit calculation"
 
     # ---- the models used for the two predictions (ML can be plugged in here later)
     @api.model
@@ -90,7 +90,7 @@ class SeasonCockpitEngine(models.AbstractModel):
                      "last_run_as_of": params.as_of})
         if product_ids is None and partner_ids is None:
             settings.write({"last_run": fields.Datetime.now(), "last_run_as_of": params.as_of})
-        _logger.info("Season Cockpit as of %s: %s alerts created, %s updated, %s closed",
+        _logger.info("Cockpit as of %s: %s alerts created, %s updated, %s closed",
                      params.as_of, created, updated, len(gone))
         return {"created": created, "updated": updated, "closed": len(gone)}
 
@@ -123,7 +123,7 @@ class SeasonCockpitEngine(models.AbstractModel):
     @api.model
     def action_recalculate(self):
         if not self.env.user.has_group("season_cockpit.group_admin"):
-            raise AccessError(_("Only a Season Cockpit administrator can recalculate."))
+            raise AccessError(_("Only a Cockpit administrator can recalculate."))
         res = self._run()
         return {
             "type": "ir.actions.client",

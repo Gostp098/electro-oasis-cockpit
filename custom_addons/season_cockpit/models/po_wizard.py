@@ -16,15 +16,16 @@ from .alert import format_day, format_number
 
 class SeasonCockpitPoWizard(models.TransientModel):
     _name = "season.cockpit.po.wizard"
-    _description = "Season Cockpit: draft purchase order"
+    _description = "Cockpit: draft purchase order"
 
     alert_id = fields.Many2one("season.cockpit.alert", required=True, ondelete="cascade")
     product_id = fields.Many2one("product.product", related="alert_id.product_id")
     allowed_partner_ids = fields.Many2many("res.partner", compute="_compute_allowed_partners")
     partner_id = fields.Many2one("res.partner", "Supplier", domain="[('id', 'in', allowed_partner_ids)]")
-    quantity = fields.Float("Quantity", digits="Product Unit of Measure")
+    quantity = fields.Float("Quantity (units)", digits="Product Unit of Measure")
     proposed_partner_id = fields.Many2one("res.partner", "Proposed supplier", readonly=True)
-    proposed_qty = fields.Float("Proposed quantity", readonly=True, digits="Product Unit of Measure")
+    proposed_qty = fields.Float("Proposed quantity (units)", readonly=True, digits="Product Unit of Measure",
+                                help="Covers the expected sales until the delivery plus the coverage set in the settings, minus the stock and the orders on the way; at least the supplier's minimum quantity.")
     options_json = fields.Text(readonly=True)
     options_html = fields.Html("Suppliers compared", compute="_compute_options_html", sanitize=False)
     note = fields.Char(compute="_compute_note")
