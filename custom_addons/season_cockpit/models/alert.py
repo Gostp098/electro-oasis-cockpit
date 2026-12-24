@@ -291,6 +291,11 @@ class SeasonCockpitAlert(models.Model):
         if self.draft_purchase_id and self.draft_purchase_id.state != "cancel":
             return {"type": "ir.actions.act_window", "res_model": "purchase.order",
                     "res_id": self.draft_purchase_id.id, "view_mode": "form", "views": [(False, "form")], "target": "current"}
+        draft = self.env["season.cockpit.po.wizard"]._existing_draft(self.product_id)
+        if draft:          # a draft made elsewhere (Statistics page): use it, never a second one
+            self.sudo().draft_purchase_id = draft
+            return {"type": "ir.actions.act_window", "res_model": "purchase.order", "res_id": draft.id,
+                    "view_mode": "form", "views": [(False, "form")], "target": "current"}
         wizard = self.env["season.cockpit.po.wizard"].create({"alert_id": self.id})
         return {"type": "ir.actions.act_window", "res_model": wizard._name, "res_id": wizard.id,
                 "view_mode": "form", "views": [(False, "form")], "target": "new", "name": _("Draft purchase order")}

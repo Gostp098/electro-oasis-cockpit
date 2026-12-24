@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- Statistics: tax excluded, confirmed orders only, period ending at the as-of date at the latest.
+         Every number opens the records behind it (when the user may read them). -->
+    <t t-name="season_cockpit.StatsNumber">
+        <a t-if="target" href="#" class="text-reset" t-on-click.prevent="() => this.openRecords(target)"
+           title="See the records behind this number"><t t-esc="text"/></a>
+        <span t-else="" t-esc="text"/>
+    </t>
+
+    <t t-name="season_cockpit.Stats">
+        <div class="o_action o_season_cockpit h-100 overflow-auto bg-view">
+            <div t-if="!state.data" class="p-4 text-muted">Loading…</div>
+            <div t-else="" class="container-fluid py-3" t-att-class="{'opacity-50': state.busy}">
+                <t t-set="d" t-value="state.data"/>
+
+                <!-- header and filters -->
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <h2 class="mb-0 me-2">Statistics</h2>
+                    <span class="badge text-bg-primary fs-6"><i class="fa fa-calendar me-1" title="Calculation date"/>As of <t t-esc="d.as_of"/></span>
+                    <div class="ms-auto d-flex flex-wrap align-items-center gap-2">
+                        <select class="form-select form-select-sm w-auto" title="Period"
+                                t-on-change="(ev) => this.setFilter('period', ev.target.value)">
+                            <option value="month" t-att-selected="state.period === 'month'">This month</option>
+                            <option value="3m" t-att-selected="state.period === '3m'">Last 3 months</option>
+                            <option value="12m" t-att-selected="state.period === '12m'">Last 12 months</option>
+                            <option value="custom" t-att-selected="state.period === 'custom'">Custom</option>
+                        </select>
+                        <t t-if="state.period === 'custom'">
+                            <input type="date" class="form-control form-control-sm w-auto" title="From"
+                                   t-att-value="state.date_from" t-on-change="(ev) => this.setFilter('date_from', ev.target.value)"/>
+                            <input type="date" class="form-control form-control-sm w-auto" title="To (included)"
+                                   t-att-value="state.date_to" t-on-change="(ev) => this.setFilter('date_to', ev.target.value)"/>
+                        </t>
+                        <select class="form-select form-select-sm w-auto" title="Category"
+                                t-on-change="(ev) => this.setFilter('categ_id', ev.target.value)">
+                            <option value="0" t-att-selected="!d.categ_id">All categories</option>
+                            <option t-foreach="d.categories" t-as="c" t-key="c.id" t-att-value="c.id"
+                                    t-att-selected="d.categ_id === c.id" t-esc="c.name"/>
+                        </select>
+                    </div>
+                </div>
+                <p class="text-muted small mb-3">
+                    <t t-esc="d.scope_note"/>
+                    <t t-if="!d.can_sales"> You cannot open sales records: ask for Sales access to see the lines behind the sales figures.</t>
+                </p>
+
+                <!-- 1. summary -->
+                <div class="row g-3 mb-3">
+                    <div t-foreach="d.summary" t-as="s" t-key="s.key" class="col-6 col-md-4 col-xl">
+                        <div class="card h-100">
+                            <div class="card-body py-2">
+                                <div class="text-muted small"><t t-esc="s.label"/>
+                                    <span t-if="s.estimated" class="badge text-bg-warning ms-1"
+                                          title="Part of the cost is not recorded yet: today's product cost is used">estimated</span></div>
+                                <div class="fs-4 fw-bold text-nowrap">
+                                    <t t-call="season_cockpit.StatsNumber"><t t-set="text" t-value="s.value"/><t t-set="target" t-value="s.open"/></t>
+                                </div>
+                                <div t-if="s.change" class="small text-muted">
+                                    <i t-att-class="'fa ' + (s.up ? 'fa-arrow-up' : 'fa-arrow-down')" title="Change from last year"/>
+                                    <t t-esc="s.change"/> vs last year</div>
+                                <div t-if="s.key === 'margin' and d.margin_rate" class="small text-muted">Margin rate <t t-esc="d.margin_rate"/></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <p t-if="d.cost_missing_count" class="small text-muted">
+                    <span class="badge text-bg-secondary">cost missing</span>
+                    <t t-esc="d.cost_missing_note"/>
+                </p>
+
+                <div class="row g-3">
+                    <!-- 2. hero products -->
+                    <div class="col-xl-6">
+                        <div class="card h-100">
+                            <div class="card-header fw-bold d-flex align-items-center">
+                                <span><i class="fa fa-trophy me-1" title="Hero products"/> Hero products</span>
+                                <select class="form-select form-select-sm w-auto ms-auto fw-normal" title="Rank by"
+                                        t-on-change="(ev) => this.setFilter('rank_by', ev.target.value)">
+                                    <option value="margin" t-att-selected="d.rank_by === 'margin'">By margin</option>
+                                    <option value="sales" t-att-selected="d.rank_by === 'sales'">By sales</option>
+                                    <option value="units" t-att-selected="d.rank_by === 'units'">By units</option>
+                                </select>
+                            </div>
+                            <div class="card-body p-0">
+                                <div t-if="d.heroes.reason" class="alert alert-success m-2 py-2" role="status">
+                                    <i class="fa fa-star me-1" title="Top product"/><t t-esc="d.heroes.reason"/>
+                                </div>
+                                <t t-call="season_cockpit.StatsProducts"><t t-set="rows" t-value="d.heroes.rows"/><t t-set="first" t-value="true"/></t>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5. sales trend -->
+                    <div class="col-xl-6">
+                        <div class="card h-100">
+                            <div class="card-header fw-bold"><i class="fa fa-bar-chart me-1" title="Sales trend"/> Sales trend per month</div>
+                            <div class="card-body">
+                                <div style="height: 260px"><canvas t-ref="trend"/></div>
+                                <table class="table table-sm mb-0 mt-2 align-middle">
+                                    <thead><tr><th>Category</th><th class="text-end">Sales</th></tr></thead>
+                                    <tbody>
+                                        <tr t-foreach="d.trend.series" t-as="s" t-key="s.name"><td t-esc="s.name"/><td class="text-end" t-esc="s.total"/></tr>
+                                        <tr t-if="!d.trend.series.length"><td colspan="2" class="text-muted">No sale in this period.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. products making us lose money: three separate figures, never added -->
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header fw-bold"><i class="fa fa-exclamation-triangle me-1" title="Money lost"/> Products making us lose money
+                                <span class="fw-normal small text-muted ms-2">Three different reasons, never added together: only the first one is an accounting loss.</span></div>
+                            <div class="card-body">
+                                <div class="row g-3">
+                                    <div class="col-xl-4">
+                                        <h6>Sold below cost <span class="text-muted small fw-normal">(real loss)</span></h6>
+                                        <table t-if="d.below.length" class="table table-sm align-middle mb-0">
+                                            <thead><tr><th>Product</th><th class="text-end">Units</th><th class="text-end">Loss</th></tr></thead>
+                                            <tbody>
+                                                <tr t-foreach="d.below" t-as="r" t-key="r.product_id">
+                                                    <td t-esc="r.product"/><td class="text-end" t-esc="r.units"/>
+                                                    <td class="text-end text-danger"><t t-call="season_cockpit.StatsNumber"><t t-set="text" t-value="r.loss"/><t t-set="target" t-value="r.open"/></t></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                        <t t-else="">
+                                            <p class="text-muted small mb-1"><span class="badge text-bg-success me-1">Fine</span>No product sold below cost in this period. Lowest margins:</p>
+                                            <table class="table table-sm align-middle mb-0">
+                                                <thead><tr><th>Product</th><th class="text-end">Margin rate</th><th class="text-end">Margin</th></tr></thead>
+                                                <tbody>
+                                                    <tr t-foreach="d.lowest" t-as="r" t-key="r.product_id">
+                                                        <td t-esc="r.product"/>
+                                                        <td class="text-end"><t t-esc="r.rate"/><span t-if="r.estimated" class="badge text-bg-warning ms-1">estimated</span></td>
+                                                        <td class="text-end"><t t-call="season_cockpit.StatsNumber"><t t-set="text" t-value="r.margin"/><t t-set="target" t-value="r.open"/></t></td>
+                                                    </tr>
+                                                    <tr t-if="!d.lowest.length"><td colspan="3" class="text-muted">No sale in this period.</td></tr>
+                                                </tbody>
+                                            </table>
+                                        </t>
+                                    </div>
+                                    <div class="col-xl-4">
+                                        <h6>Unsold stock <span class="text-muted small fw-normal">(money tied up, from the dead-stock alerts)</span></h6>
+                                        <table class="table table-sm align-middle mb-0">
+                                            <thead><tr><th>Product</th><th class="text-end">At stake</th><th/></tr></thead>
+                                            <tbody>
+                                                <tr t-foreach="d.dead" t-as="r" t-key="r.alert_id">
+                                                    <td><a href="#" t-on-click.prevent="() => this.open('season.cockpit.alert', r.alert_id)" t-esc="r.product"/></td>
+                                                    <td class="text-end text-nowrap" t-esc="r.at_stake"/>
+                                                    <td class="text-end text-nowrap">
+                                                        <button t-if="!r.discount" class="btn btn-sm btn-secondary" t-on-click="() => this.discount(r.alert_id)">
+                                                            <i class="fa fa-tag" title="Discount"/> Propose a discount</button>
+                                                        <button t-else="" class="btn btn-sm btn-link" t-on-click="() => this.discount(r.alert_id)">Open <t t-esc="r.discount"/></button>
+                                                    </td>
+                                                </tr>
+                                                <tr t-if="!d.dead.length"><td colspan="3" class="text-muted">No dead stock.</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="col-xl-4">
+                                        <h6>Stock-outs <span class="text-muted small fw-normal">(missed sales, estimate)</span></h6>
+                                        <table class="table table-sm align-middle mb-0">
+                                            <thead><tr><th>Product</th><th class="text-end" title="Open days that started with no stock">Days out</th><th class="text-end">Missed sales</th><th/></tr></thead>
+                                            <tbody>
+                                                <tr t-foreach="d.missed" t-as="r" t-key="r.product_id">
+                                                    <td t-esc="r.product"/>
+                                                    <td class="text-end"><t t-call="season_cockpit.StatsNumber"><t t-set="text" t-value="r.out_days"/><t t-set="target" t-value="r.open"/></t></td>
+                                                    <td class="text-end text-nowrap" t-att-title="r.units + ' units'"><t t-esc="r.amount"/></td>
+                                                    <td class="text-end"><button t-if="r.can_order" class="btn btn-sm btn-secondary" t-on-click="() => this.order(r.product_id)">
+                                                        <i class="fa fa-shopping-cart" title="Order"/> Order</button></td>
+                                                </tr>
+                                                <tr t-if="!d.missed.length"><td colspan="4" class="text-muted">No stock-out that can be estimated soundly in this period.</td></tr>
+                                            </tbody>
+                                        </table>
+                                        <p class="text-muted small mt-1 mb-0" t-esc="d.missed_note"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. purchases -->
+                    <div class="col-xl-6">
+                        <div class="card h-100">
+                            <div class="card-header fw-bold"><i class="fa fa-shopping-cart me-1" title="Purchases"/> Purchases</div>
+                            <div class="card-body">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <h6>Per month</h6>
+                                        <table class="table table-sm align-middle mb-0">
+                                            <tbody>
+                                                <tr t-foreach="d.purchase_months" t-as="m" t-key="m.label"><td t-esc="m.label"/>
+                                                    <td class="text-end"><t t-call="season_cockpit.StatsNumber"><t t-set="text" t-value="m.amount"/><t t-set="target" t-value="m.open"/></t></td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h6>Per supplier</h6>
+                                        <table class="table table-sm align-middle mb-3">
+                                            <tbody>
+                                                <tr t-foreach="d.suppliers" t-as="s" t-key="s.partner_id"><td t-esc="s.name"/>
+                                                    <td class="text-end"><t t-call="season_cockpit.StatsNumber"><t t-set="text" t-value="s.amount"/><t t-set="target" t-value="s.open"/></t></td></tr>
+                                                <tr t-if="!d.suppliers.length"><td class="text-muted">No purchase in this period.</td></tr>
+                                            </tbody>
+                                        </table>
+                                        <h6>Most purchased</h6>
+                                        <table class="table table-sm align-middle mb-0">
+                                            <thead><tr><th>Product</th><th class="text-end">Units</th><th class="text-end">Amount</th></tr></thead>
+                                            <tbody>
+                                                <tr t-foreach="d.top_bought" t-as="p" t-key="p.product_id"><td t-esc="p.product"/><td class="text-end" t-esc="p.units"/>
+                                                    <td class="text-end"><t t-call="season_cockpit.StatsNumber"><t t-set="text" t-value="p.amount"/><t t-set="target" t-value="p.open"/></t></td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-6">
+                        <div class="card h-100">
+                            <div class="card-header fw-bold"><i class="fa fa-truck me-1" title="Orders on the way"/> Orders on the way
+                                <span t-if="d.late_count" class="badge text-bg-danger ms-1"><t t-esc="d.late_count"/> late</span></div>
+                            <div class="card-body p-0">
+                                <table class="table table-sm table-hover align-middle mb-0">
+                                    <thead><tr><th>Order</th><th>Status</th><th>Supplier</th><th class="text-end">Units left</th><th>Planned</th></tr></thead>
+                                    <tbody>
+                                        <tr t-foreach="d.open_orders" t-as="o" t-key="o.po_id" class="cursor-pointer"
+                                            t-on-click="() => this.open('purchase.order', o.po_id)">
+                                            <td t-esc="o.name"/>
+                                            <td><span t-if="o.late" class="badge text-bg-danger">Late</span><span t-else="" class="badge text-bg-secondary">On the way</span></td>
+                                            <td t-esc="o.partner"/><td class="text-end" t-esc="o.units"/><td t-esc="o.promised"/>
+                                        </tr>
+                                        <tr t-if="!d.open_orders.length"><td colspan="5" class="text-muted p-3">No order waiting for delivery.</td></tr>
+                                    </tbody>
+                                </table>
+                                <h6 class="px-2 pt-3">Supplier reliability</h6>
+                                <table class="table table-sm table-hover align-middle mb-0">
+                                    <thead><tr><th>Supplier</th><th>Status</th><th class="text-end">Deliveries known</th><th class="text-end">Late deliveries (%)</th><th class="text-end">Usual delay (days)</th></tr></thead>
+                                    <tbody>
+                                        <tr t-foreach="d.reliability" t-as="s" t-key="s.partner_id" class="cursor-pointer"
+                                            t-on-click="() => this.open('res.partner', s.partner_id)">
+                                            <td t-esc="s.name"/>
+                                            <td>
+                                                <span t-if="s.drop" class="badge text-bg-danger me-1">Getting worse</span>
+                                                <span t-if="s.low" class="badge text-bg-warning me-1" title="Too few deliveries: a default delay is used">Uncertain forecast</span>
+                                                <span t-if="!s.drop and !s.low" class="badge text-bg-success">Fine</span>
+                                            </td>
+                                            <td class="text-end" t-esc="s.deliveries"/><td class="text-end" t-esc="s.late_share"/><td class="text-end" t-esc="s.usual_delay"/>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <!-- product table: hero products -->
+    <t t-name="season_cockpit.StatsProducts">
+        <table class="table table-sm table-hover align-middle mb-0">
+            <thead><tr><th>Product</th><th class="text-end">Sales</th><th class="text-end">Units</th><th class="text-end">Margin</th><th class="text-end">Margin rate</th><th/></tr></thead>
+            <tbody>
+                <tr t-foreach="rows" t-as="r" t-key="r.product_id" t-att-class="{'table-success fw-bold': first and r_first}">
+                    <td t-esc="r.product"/>
+                    <td class="text-end text-nowrap"><t t-call="season_cockpit.StatsNumber"><t t-set="text" t-value="r.sales"/><t t-set="target" t-value="r.open"/></t></td>
+                    <td class="text-end" t-esc="r.units"/>
+                    <td class="text-end text-nowrap">
+                        <span t-if="r.cost_missing" class="badge text-bg-secondary">cost missing</span>
+                        <t t-else=""><t t-esc="r.margin"/><span t-if="r.estimated" class="badge text-bg-warning ms-1"
+                              title="Part of the cost is not recorded yet: today's product cost is used">estimated</span></t>
+                    </td>
+                    <td class="text-end" t-esc="r.rate"/>
+                    <td class="text-end"><button t-if="r.can_order" class="btn btn-sm btn-secondary" t-on-click="() => this.order(r.product_id)">
+                        <i class="fa fa-shopping-cart" title="Order"/> Order</button></td>
+                </tr>
+                <tr t-if="!rows.length"><td colspan="6" class="text-muted p-3">No sale in this period.</td></tr>
+            </tbody>
+        </table>
+    </t>
+</templates>

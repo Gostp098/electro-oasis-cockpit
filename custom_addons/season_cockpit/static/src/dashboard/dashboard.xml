@@ -116,32 +116,6 @@
                         </div>
                     </div>
 
-                    <!-- supplier reliability (moves to Statistics later) -->
-                    <div class="col-12">
-                        <div class="card">
-                            <div class="card-header fw-bold"><i class="fa fa-truck me-1" title="Suppliers"/> Supplier reliability</div>
-                            <div class="card-body p-0">
-                                <table class="table table-sm table-hover mb-0 align-middle">
-                                    <thead><tr><th>Supplier</th><th>Status</th><th class="text-end">Deliveries known</th><th class="text-end">Late deliveries (%)</th><th class="text-end">Usual delay (days)</th></tr></thead>
-                                    <tbody>
-                                        <tr t-foreach="d.suppliers" t-as="s" t-key="s.partner_id" class="cursor-pointer"
-                                            t-on-click="() => this.open('res.partner', s.partner_id)">
-                                            <td t-esc="s.name"/>
-                                            <td>
-                                                <span t-if="s.drop" class="badge text-bg-danger me-1">Getting worse</span>
-                                                <span t-if="s.low" class="badge text-bg-warning me-1"
-                                                      title="Too few deliveries: a default delay is used">Uncertain forecast</span>
-                                                <span t-if="!s.drop and !s.low" class="badge text-bg-success">Fine</span>
-                                            </td>
-                                            <td class="text-end" t-esc="s.deliveries"/>
-                                            <td class="text-end" t-esc="s.late_share"/>
-                                            <td class="text-end" t-esc="s.usual_delay"/>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>

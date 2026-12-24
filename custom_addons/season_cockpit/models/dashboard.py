@@ -24,6 +24,38 @@ class SeasonCockpitDashboard(models.AbstractModel):
         return True
 
     @api.model
+    def _supplier_rows(self):
+        """Supplier reliability as of the as-of date (shown on the Statistics page)."""
+        engine = self.env["season.cockpit.engine"]
+        settings = self.env["season.cockpit.settings"]._get()
+        loader = self.env["season.cockpit.loader"]
+        params = settings._params(loader._as_of_date())
+        inputs = loader._load_inputs(params.as_of)
+        as_of = params.as_of
+        num = lambda v, digits=0: format_number(v, self.env.lang or "en_US", digits)
+        alerts = self.env["season.cockpit.alert"].search([("is_open", "=", True)]).sudo()
+        arrival = engine._arrival_model(inputs, params)
+        drop = set(alerts.filtered(lambda a: a.alert_type == "supplier_drop").partner_id.ids)
+        partner_ids = {sl.partner_id for sl, _label in inputs.all_supplier_lines} | {d.partner_id for d in inputs.deliveries}
+        suppliers = []
+        for partner in self.env["res.partner"].sudo().browse(sorted(partner_ids)):
+            h = arrival.history(partner.id, as_of)
+            late = sum(1 for d in h if d.delay > params.late_threshold_days)
+            delay = arrival.usual_delay(partner.id, as_of)
+            suppliers.append({
+                "partner_id": partner.id,
+                "name": partner.name,
+                "deliveries": len(h),
+                "late_share": num(100.0 * late / len(h)) + " %" if h else "",
+                "usual_delay": delay.days,
+                "low": delay.low_confidence,
+                "drop": partner.id in drop,
+            })
+        suppliers.sort(key=lambda s: (not s["drop"], -s["deliveries"], s["name"]))
+
+        return suppliers
+
+    @api.model
     def get_data(self):
         if not self.env.user.has_group("season_cockpit.group_owner"):
             raise AccessError(_("Only Cockpit users can open the dashboard."))
@@ -137,26 +169,6 @@ class SeasonCockpitDashboard(models.AbstractModel):
             "missing": r["method"] is None,
         } for r in cover_rows(out, params, inputs)]
 
-        # ---- supplier reliability --------------------------------------------
-        arrival = engine._arrival_model(inputs, params)
-        drop = set(alerts.filtered(lambda a: a.alert_type == "supplier_drop").partner_id.ids)
-        partner_ids = {sl.partner_id for sl, _label in inputs.all_supplier_lines} | {d.partner_id for d in inputs.deliveries}
-        suppliers = []
-        for partner in self.env["res.partner"].sudo().browse(sorted(partner_ids)):
-            h = arrival.history(partner.id, as_of)
-            late = sum(1 for d in h if d.delay > params.late_threshold_days)
-            delay = arrival.usual_delay(partner.id, as_of)
-            suppliers.append({
-                "partner_id": partner.id,
-                "name": partner.name,
-                "deliveries": len(h),
-                "late_share": num(100.0 * late / len(h)) + " %" if h else "",
-                "usual_delay": delay.days,
-                "low": delay.low_confidence,
-                "drop": partner.id in drop,
-            })
-        suppliers.sort(key=lambda s: (not s["drop"], -s["deliveries"], s["name"]))
-
         modes = sel("season.cockpit.settings", "sales_mode")
         mode = _("Forecasts: sales %(sales)s · delays %(delays)s", sales=modes.get(settings.sales_mode, ""),
                  delays=modes.get(settings.delay_mode, ""))
@@ -178,6 +190,5 @@ class SeasonCockpitDashboard(models.AbstractModel):
             "alerts": alert_rows,
             "cover": cover,
             "cover_top": cover[:5],
-            "suppliers": suppliers,
             "missing_count": sum(1 for c in cover if c["missing"]),
         }

@@ -9,3 +9,4 @@ from . import ml_model
 from . import digest
 from . import discount
 from . import cover
+from . import stats

@@ -5,11 +5,17 @@
         <field name="tag">season_cockpit.dashboard</field>
     </record>
 
+    <record id="action_stats" model="ir.actions.client">
+        <field name="name">Statistics</field>
+        <field name="tag">season_cockpit.stats</field>
+    </record>
+
     <menuitem id="menu_root" name="Cockpit" sequence="45" action="action_dashboard"
               groups="season_cockpit.group_owner"/>
     <menuitem id="menu_dashboard" name="Dashboard" parent="menu_root" action="action_dashboard" sequence="5"/>
     <menuitem id="menu_alerts" name="Alerts" parent="menu_root" action="action_alert" sequence="10"/>
     <menuitem id="menu_product_cover" name="Stock" parent="menu_root" action="action_cover_open" sequence="20"/>
+    <menuitem id="menu_stats" name="Statistics" parent="menu_root" action="action_stats" sequence="22"/>
     <menuitem id="menu_discounts" name="Discounts" parent="menu_root" action="action_discount" sequence="25"/>
     <menuitem id="menu_estimates" name="Estimates" parent="menu_root" action="action_estimate_open" sequence="30"/>
     <menuitem id="menu_config" name="Configuration" parent="menu_root" sequence="90"
