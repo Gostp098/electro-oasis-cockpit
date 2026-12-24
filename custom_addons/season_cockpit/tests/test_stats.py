@@ -61,6 +61,13 @@ class TestShopStatsCore(TransactionCase):
         summ = S.summary(lines)
         self.assertEqual((summ["sales"], summ["margin"], summ["cost_missing"]), (1400.0, 210.0, 1))
 
+    def test_lateness_level(self):
+        self.assertEqual(S.lateness_level(86.0, False), "often")
+        self.assertEqual(S.lateness_level(50.0, False), "often")
+        self.assertEqual(S.lateness_level(20.0, False), "sometimes")
+        self.assertEqual(S.lateness_level(5.7, False), "reliable")
+        self.assertEqual(S.lateness_level(100.0, True), "uncertain")
+
     def test_missed_sales(self):
         start, end = date(2026, 1, 1), date(2026, 3, 31)
         is_open = lambda d: True

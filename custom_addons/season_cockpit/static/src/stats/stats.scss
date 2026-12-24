@@ -1,0 +1,80 @@
+// Statistics page: more room around numbers so the tables read easily on a laptop.
+.o_sc_stats {
+    .o_sc_section {
+        margin: 2rem 0 0.75rem;
+        padding-bottom: 0.35rem;
+        border-bottom: 1px solid $border-color;
+        font-size: 1.15rem;
+        font-weight: 600;
+        .o_sc_section_hint {
+            font-size: 0.85rem;
+            font-weight: normal;
+            color: $text-muted;
+            margin-left: 0.5rem;
+        }
+    }
+
+    .card {
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+    .card-header {
+        padding: 0.75rem 1rem;
+        font-weight: 600;
+    }
+    .o_sc_card_hint {
+        padding: 0.6rem 1rem 0;
+        font-size: 0.85rem;
+        color: $text-muted;
+    }
+
+    .o_sc_table {
+        margin-bottom: 0;
+        > :not(caption) > * > * {
+            padding: 0.6rem 1rem;
+            vertical-align: middle;
+        }
+        thead th {
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: $text-muted;
+            white-space: nowrap;
+            border-bottom-width: 1px;
+        }
+        tbody tr:last-child > * {
+            border-bottom: 0;
+        }
+        .o_sc_name {
+            min-width: 14rem;
+        }
+        .o_sc_num {
+            text-align: right;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    .o_sc_tile_value {
+        font-size: 1.6rem;
+        font-weight: 700;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+
+    // supplier reliability: highlighted block
+    .o_sc_reliability {
+        border: 2px solid $primary;
+        .card-header {
+            background-color: rgba($primary, 0.08);
+        }
+        .o_sc_count {
+            font-size: 0.9rem;
+            padding: 0.4rem 0.7rem;
+        }
+        .progress {
+            height: 0.6rem;
+            min-width: 7rem;
+        }
+    }
+}

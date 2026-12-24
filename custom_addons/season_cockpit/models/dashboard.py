@@ -47,6 +47,7 @@ class SeasonCockpitDashboard(models.AbstractModel):
                 "name": partner.name,
                 "deliveries": len(h),
                 "late_share": num(100.0 * late / len(h)) + " %" if h else "",
+                "late_pct": round(100.0 * late / len(h), 1) if h else 0.0,
                 "usual_delay": delay.days,
                 "low": delay.low_confidence,
                 "drop": partner.id in drop,
