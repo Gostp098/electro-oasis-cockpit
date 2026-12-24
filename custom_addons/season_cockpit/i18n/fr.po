@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 17.0-20260930\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 14:20+0000\n"
-"PO-Revision-Date: 2026-12-24 14:20+0000\n"
+"POT-Creation-Date: 2026-12-24 14:27+0000\n"
+"PO-Revision-Date: 2026-12-24 14:27+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -31,10 +31,24 @@ msgstr "%(amount)s %(cur)s immobilisés"
 
 #. module: season_cockpit
 #. odoo-python
+#: code:addons/season_cockpit/models/digest.py:0
+#, python-format
+msgid "%(change)s vs the same week last year"
+msgstr "%(change)s par rapport à la même semaine l'an dernier"
+
+#. module: season_cockpit
+#. odoo-python
 #: code:addons/season_cockpit/models/engine.py:0
 #, python-format
 msgid "%(created)s new, %(updated)s updated, %(closed)s closed."
 msgstr "%(created)s nouvelles, %(updated)s mises à jour, %(closed)s fermées."
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/digest.py:0
+#, python-format
+msgid "%(days)s days left"
+msgstr "%(days)s jours restants"
 
 #. module: season_cockpit
 #. odoo-python
@@ -49,10 +63,8 @@ msgstr "%(during)s vendues par jour d'ouverture pendant la remise contre %(befor
 #. odoo-python
 #: code:addons/season_cockpit/models/digest.py:0
 #, python-format
-msgid ""
-"%(n)s product(s) have no sales estimate: no alert can be calculated for "
-"them."
-msgstr "%(n)s produit(s) sans estimation de ventes : aucune alerte ne peut être calculée pour eux."
+msgid "%(label)s: %(value)s (%(note)s)"
+msgstr "%(label)s : %(value)s (%(note)s)"
 
 #. module: season_cockpit
 #. odoo-python
@@ -415,14 +427,6 @@ msgstr "À la date du"
 
 #. module: season_cockpit
 #. odoo-python
-#: code:addons/season_cockpit/models/digest.py:0
-#: code:addons/season_cockpit/models/digest.py:0
-#, python-format
-msgid "As of %(day)s"
-msgstr "À la date du %(day)s"
-
-#. module: season_cockpit
-#. odoo-python
 #: code:addons/season_cockpit/models/discount.py:0
 #, python-format
 msgid ""
@@ -675,6 +679,20 @@ msgstr "Cockpit : résumé hebdomadaire"
 #. module: season_cockpit
 #. odoo-python
 #: code:addons/season_cockpit/models/digest.py:0
+#, python-format
+msgid "Cockpit – %(n)s action(s) to take now, as of %(day)s"
+msgstr "Cockpit – %(n)s action(s) à traiter maintenant, au %(day)s"
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/digest.py:0
+#, python-format
+msgid "Cockpit – %(n)s thing(s) to watch this week, as of %(day)s"
+msgstr "Cockpit – %(n)s point(s) à surveiller cette semaine, au %(day)s"
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/digest.py:0
 #: code:addons/season_cockpit/models/digest.py:0
 #, python-format
 msgid "Cockpit – %(shop)s"
@@ -684,8 +702,8 @@ msgstr "Cockpit – %(shop)s"
 #. odoo-python
 #: code:addons/season_cockpit/models/digest.py:0
 #, python-format
-msgid "Cockpit – summary as of %(day)s (%(n)s open alerts)"
-msgstr "Cockpit – résumé au %(day)s (%(n)s alertes ouvertes)"
+msgid "Cockpit – nothing urgent this week, as of %(day)s"
+msgstr "Cockpit – rien d'urgent cette semaine, au %(day)s"
 
 #. module: season_cockpit
 #: model:ir.actions.server,name:season_cockpit.ir_cron_season_cockpit_ir_actions_server
@@ -727,14 +745,6 @@ msgstr "Configuration"
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_discount_wizard__cost
 msgid "Cost"
 msgstr "Prix de revient"
-
-#. module: season_cockpit
-#. odoo-python
-#: code:addons/season_cockpit/models/digest.py:0
-#: code:addons/season_cockpit/models/digest.py:0
-#, python-format
-msgid "Covered by orders on the way"
-msgstr "Couvert par les commandes en cours"
 
 #. module: season_cockpit
 #: model:ir.model.fields,help:season_cockpit.field_season_cockpit_po_wizard__proposed_qty
@@ -831,6 +841,8 @@ msgstr "Jour du résumé"
 
 #. module: season_cockpit
 #. odoo-javascript
+#. odoo-python
+#: code:addons/season_cockpit/models/digest.py:0
 #: code:addons/season_cockpit/static/src/dashboard/dashboard.xml:0
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_cover_line__cover_days
 #, python-format
@@ -1192,6 +1204,14 @@ msgstr "Source de la prévision"
 
 #. module: season_cockpit
 #. odoo-python
+#: code:addons/season_cockpit/models/digest.py:0
+#: code:addons/season_cockpit/models/digest.py:0
+#, python-format
+msgid "Forecasts are estimates: check before ordering. Amounts tax excluded."
+msgstr "Les prévisions sont des estimations : vérifiez avant de commander. Montants hors taxes."
+
+#. module: season_cockpit
+#. odoo-python
 #: code:addons/season_cockpit/models/dashboard.py:0
 #, python-format
 msgid "Forecasts: sales %(sales)s · delays %(delays)s"
@@ -1328,6 +1348,8 @@ msgstr "En jours ouverts, au rythme de ventes prévu. Vide quand aucune vente n'
 
 #. module: season_cockpit
 #. odoo-javascript
+#. odoo-python
+#: code:addons/season_cockpit/models/digest.py:0
 #: code:addons/season_cockpit/static/src/dashboard/dashboard.xml:0
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_cover_line__stock
 #, python-format
@@ -1699,6 +1721,13 @@ msgid "Monday"
 msgstr "Lundi"
 
 #. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/digest.py:0
+#, python-format
+msgid "Money tied up"
+msgstr "Argent immobilisé"
+
+#. module: season_cockpit
 #. odoo-javascript
 #: code:addons/season_cockpit/static/src/stats/stats.xml:0
 #, python-format
@@ -1782,14 +1811,6 @@ msgid ""
 "No model trained yet. Use \"Train ML models now\": it trains on everything except the last 6 months\n"
 "               and compares ML with the rules on those 6 months. ML is never switched on automatically."
 msgstr "Aucun modèle entraîné. Utilisez « Entraîner les modèles ML maintenant » : l'entraînement utilise tout sauf les 6 derniers mois\n               et compare le ML aux règles sur ces 6 mois. Le ML n'est jamais activé automatiquement."
-
-#. module: season_cockpit
-#. odoo-python
-#: code:addons/season_cockpit/models/digest.py:0
-#: code:addons/season_cockpit/models/digest.py:0
-#, python-format
-msgid "No open alert this week."
-msgstr "Aucune alerte ouverte cette semaine."
 
 #. module: season_cockpit
 #: model_terms:ir.actions.act_window,help:season_cockpit.action_alert
@@ -1938,8 +1959,8 @@ msgstr "Rien à faire aujourd'hui : aucune commande à passer et aucun stock à 
 #: code:addons/season_cockpit/models/digest.py:0
 #: code:addons/season_cockpit/models/digest.py:0
 #, python-format
-msgid "Nothing to order this week."
-msgstr "Rien à commander cette semaine."
+msgid "Nothing to order and no stock to sell off this week."
+msgstr "Rien à commander et aucun stock à écouler cette semaine."
 
 #. module: season_cockpit
 #. odoo-python
@@ -2090,21 +2111,6 @@ msgid "Open"
 msgstr "Ouvertes"
 
 #. module: season_cockpit
-#. odoo-python
-#: code:addons/season_cockpit/models/digest.py:0
-#: code:addons/season_cockpit/models/digest.py:0
-#, python-format
-msgid "Open alerts (most important first)"
-msgstr "Alertes ouvertes (les plus importantes d'abord)"
-
-#. module: season_cockpit
-#. odoo-python
-#: code:addons/season_cockpit/models/digest.py:0
-#, python-format
-msgid "Open alerts: %(list)s."
-msgstr "Alertes ouvertes : %(list)s."
-
-#. module: season_cockpit
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_discount__days_during
 msgid "Open days measured"
 msgstr "Jours d'ouverture mesurés"
@@ -2128,6 +2134,7 @@ msgstr "Ouvrir l'alerte"
 
 #. module: season_cockpit
 #. odoo-python
+#: code:addons/season_cockpit/models/digest.py:0
 #: code:addons/season_cockpit/models/digest.py:0
 #, python-format
 msgid "Open the dashboard"
@@ -2205,13 +2212,6 @@ msgstr "Commander au plus tard le"
 
 #. module: season_cockpit
 #. odoo-python
-#: code:addons/season_cockpit/models/digest.py:0
-#, python-format
-msgid "Order by"
-msgstr "Commander avant le"
-
-#. module: season_cockpit
-#. odoo-python
 #: code:addons/season_cockpit/models/alert.py:0
 #, python-format
 msgid ""
@@ -2244,14 +2244,6 @@ msgstr "Commandes"
 #, python-format
 msgid "Orders on the way"
 msgstr "Commandes en route"
-
-#. module: season_cockpit
-#. odoo-python
-#: code:addons/season_cockpit/models/digest.py:0
-#: code:addons/season_cockpit/models/digest.py:0
-#, python-format
-msgid "Orders to place this week"
-msgstr "Commandes à passer cette semaine"
 
 #. module: season_cockpit
 #. odoo-python
@@ -2609,13 +2601,6 @@ msgid "Running"
 msgstr "En cours"
 
 #. module: season_cockpit
-#. odoo-python
-#: code:addons/season_cockpit/models/digest.py:0
-#, python-format
-msgid "Runs out"
-msgstr "Rupture le"
-
-#. module: season_cockpit
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_alert__date_run_out
 msgid "Runs out around"
 msgstr "Rupture vers le"
@@ -2630,6 +2615,13 @@ msgstr "Rupture vers le"
 #, python-format
 msgid "Sales"
 msgstr "Ventes"
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/digest.py:0
+#, python-format
+msgid "Sales at risk"
+msgstr "Ventes menacées"
 
 #. module: season_cockpit
 #. odoo-python
@@ -2666,6 +2658,13 @@ msgstr "Tendance"
 #, python-format
 msgid "Sales trend per month"
 msgstr "Tendance des ventes par mois"
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/digest.py:0
+#, python-format
+msgid "Sales, last 7 days"
+msgstr "Ventes des 7 derniers jours"
 
 #. module: season_cockpit
 #: model:ir.model.fields,help:season_cockpit.field_season_cockpit_ml_model__ml_error
@@ -2808,14 +2807,6 @@ msgid "Send the summary to the users to notify now?"
 msgstr "Envoyer le résumé maintenant aux utilisateurs à notifier ?"
 
 #. module: season_cockpit
-#. odoo-python
-#: code:addons/season_cockpit/models/digest.py:0
-#, python-format
-msgid ""
-"Sent by Cockpit (Odoo). Forecasts are estimates: check before ordering."
-msgstr "Envoyé par Cockpit (Odoo). Les prévisions sont des estimations : vérifiez avant de commander."
-
-#. module: season_cockpit
 #: model:ir.model.fields,help:season_cockpit.field_season_cockpit_settings__digest_token
 msgid ""
 "Sent in the X-Season-Cockpit-Token header. Type the same value in the n8n "
@@ -2865,6 +2856,9 @@ msgstr "Heure du magasin."
 
 #. module: season_cockpit
 #. odoo-javascript
+#. odoo-python
+#: code:addons/season_cockpit/models/digest.py:0
+#: code:addons/season_cockpit/models/digest.py:0
 #: code:addons/season_cockpit/static/src/dashboard/dashboard.xml:0
 #, python-format
 msgid "Shortest stock"
@@ -2935,6 +2929,8 @@ msgstr "Statistiques"
 
 #. module: season_cockpit
 #. odoo-javascript
+#. odoo-python
+#: code:addons/season_cockpit/models/digest.py:0
 #: code:addons/season_cockpit/static/src/dashboard/dashboard.xml:0
 #: code:addons/season_cockpit/static/src/stats/stats.xml:0
 #: code:addons/season_cockpit/static/src/stats/stats.xml:0
@@ -3034,13 +3030,6 @@ msgid "Suggested order covers (open days)"
 msgstr "La commande suggérée couvre (jours ouverts)"
 
 #. module: season_cockpit
-#. odoo-python
-#: code:addons/season_cockpit/models/digest.py:0
-#, python-format
-msgid "Suggested qty"
-msgstr "Qté suggérée"
-
-#. module: season_cockpit
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_alert__suggested_qty
 msgid "Suggested quantity (units)"
 msgstr "Quantité suggérée (unités)"
@@ -3078,7 +3067,6 @@ msgstr "Dimanche"
 #. module: season_cockpit
 #. odoo-javascript
 #. odoo-python
-#: code:addons/season_cockpit/models/digest.py:0
 #: code:addons/season_cockpit/models/po_wizard.py:0
 #: code:addons/season_cockpit/static/src/stats/stats.xml:0
 #: code:addons/season_cockpit/static/src/stats/stats.xml:0
@@ -3323,7 +3311,17 @@ msgid "To (included)"
 msgstr "Au (inclus)"
 
 #. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/digest.py:0
+#, python-format
+msgid "To act on now"
+msgstr "À traiter maintenant"
+
+#. module: season_cockpit
 #. odoo-javascript
+#. odoo-python
+#: code:addons/season_cockpit/models/digest.py:0
+#: code:addons/season_cockpit/models/digest.py:0
 #: code:addons/season_cockpit/static/src/dashboard/dashboard.xml:0
 #: code:addons/season_cockpit/static/src/dashboard/dashboard.xml:0
 #, python-format
@@ -3336,6 +3334,14 @@ msgstr "À vérifier"
 #, python-format
 msgid "To do"
 msgstr "À faire"
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/digest.py:0
+#: code:addons/season_cockpit/models/digest.py:0
+#, python-format
+msgid "To do this week"
+msgstr "À faire cette semaine"
 
 #. module: season_cockpit
 #. odoo-javascript
@@ -3597,6 +3603,14 @@ msgid "Weekly summary (n8n)"
 msgstr "Résumé hebdomadaire (n8n)"
 
 #. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/digest.py:0
+#: code:addons/season_cockpit/models/digest.py:0
+#, python-format
+msgid "Weekly summary as of %(day)s"
+msgstr "Résumé de la semaine au %(day)s"
+
+#. module: season_cockpit
 #. odoo-javascript
 #: code:addons/season_cockpit/static/src/dashboard/dashboard.xml:0
 #: model_terms:ir.ui.view,arch_db:season_cockpit.view_alert_form
@@ -3631,6 +3645,15 @@ msgid ""
 "You cannot open sales records: ask for Sales access to see the lines behind "
 "the sales figures."
 msgstr "Vous ne pouvez pas ouvrir les ventes : demandez l'accès Ventes pour voir les lignes derrière les chiffres de vente."
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/digest.py:0
+#, python-format
+msgid ""
+"You receive this email because you are in the users to notify (Cockpit "
+"settings)."
+msgstr "Vous recevez cet e-mail car vous faites partie des utilisateurs à prévenir (paramètres de Cockpit)."
 
 #. module: season_cockpit
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_alert__review_state
@@ -3681,6 +3704,20 @@ msgstr "se dégradent"
 #: model_terms:ir.ui.view,arch_db:season_cockpit.view_settings_form
 msgid "http://localhost:5678/webhook/season-cockpit-digest"
 msgstr "http://localhost:5678/webhook/season-cockpit-digest"
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/digest.py:0
+#, python-format
+msgid "in stock that does not sell"
+msgstr "dans du stock qui ne se vend pas"
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/digest.py:0
+#, python-format
+msgid "in the stock-out and order-by alerts"
+msgstr "dans les alertes de rupture et de date limite"
 
 #. module: season_cockpit
 #. odoo-javascript
@@ -3755,6 +3792,13 @@ msgid "no: below cost"
 msgstr "non : sous le prix de revient"
 
 #. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/digest.py:0
+#, python-format
+msgid "of %(n)s actions this week"
+msgstr "sur %(n)s actions cette semaine"
+
+#. module: season_cockpit
 #. odoo-javascript
 #: code:addons/season_cockpit/static/src/stats/stats.xml:0
 #, python-format
@@ -3781,6 +3825,13 @@ msgstr "fiables"
 #, python-format
 msgid "sometimes late"
 msgstr "parfois en retard"
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/digest.py:0
+#, python-format
+msgid "tax excluded"
+msgstr "hors taxes"
 
 #. module: season_cockpit
 #. odoo-python
