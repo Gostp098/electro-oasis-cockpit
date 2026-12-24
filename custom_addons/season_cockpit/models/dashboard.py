@@ -131,14 +131,6 @@ class SeasonCockpitDashboard(models.AbstractModel):
         rank = {"high": 0, "medium": 1, "low": 2}
         todo.sort(key=lambda t: rank.get(t["severity"], 3))   # stable: orders keep their date order
 
-        # ---- other open alerts, counted by type ----------------------------
-        others = {}
-        for a in alerts.filtered(lambda a: a.alert_type in ("supplier_drop", "data_quality")):
-            others.setdefault(a.alert_type, 0)
-            others[a.alert_type] += 1
-        other_alerts = [{"type": t, "label": types.get(t), "count": n,
-                         "filter": "supplier" if t == "supplier_drop" else "dq"} for t, n in others.items()]
-
         # ---- all open alerts (the weekly email lists them) -----------------
         alert_rows = [{
             "id": a.id,
@@ -170,6 +162,38 @@ class SeasonCockpitDashboard(models.AbstractModel):
             "missing": r["method"] is None,
         } for r in cover_rows(out, params, inputs)]
 
+        # ---- to check: supplier and data alerts, products with no forecast ---------
+        # one sentence per item and the record to open
+        kinds = [  # (alert type or key prefix, icon, button, what opens)
+            ("supplier_drop", "fa-truck", _("Open the alert"), "alert"),
+            ("dq_negative", "fa-minus-circle", _("Open the alert"), "alert"),
+            ("dq_overdue", "fa-clock-o", _("Open the order"), "order"),
+            ("dq_nolead", "fa-question-circle", _("Open the alert"), "alert"),
+        ]
+        rank_of = {k: n for n, (k, *_rest) in enumerate(kinds)}
+        to_check = []
+        for a in alerts.filtered(lambda a: a.alert_type in ("supplier_drop", "data_quality")):
+            kind = a.alert_type if a.alert_type == "supplier_drop" else a.key.split(":")[0]
+            icon, button, target = next(((i, b, t) for k, i, b, t in kinds if k == kind),
+                                        ("fa-info-circle", _("Open the alert"), "alert"))
+            to_check.append({
+                "key": a.key, "rank": rank_of.get(kind, 9),
+                "icon": icon, "text": a.explanation or a.name, "button": button,
+                "severity": a.severity, "severity_label": sevs.get(a.severity),
+                "model": "purchase.order" if target == "order" and a.purchase_id else "season.cockpit.alert",
+                "res_id": a.purchase_id.id if target == "order" and a.purchase_id else a.id,
+            })
+        missing = [c["product"] for c in cover if c["missing"]]
+        if missing:
+            to_check.append({
+                "key": "estimates", "rank": 8, "icon": "fa-pencil", "severity": "medium",
+                "severity_label": sevs.get("medium"),
+                "text": _("%(products)s: no sales history and no estimate, so no stock alert can be raised.",
+                          products=", ".join(missing)),
+                "button": _("Enter an estimate"), "action": "season_cockpit.action_estimate_missing_open",
+            })
+        to_check.sort(key=lambda r: (r["rank"], r["key"]))
+
         modes = sel("season.cockpit.settings", "sales_mode")
         mode = _("Forecasts: sales %(sales)s · delays %(delays)s", sales=modes.get(settings.sales_mode, ""),
                  delays=modes.get(settings.delay_mode, ""))
@@ -186,7 +210,7 @@ class SeasonCockpitDashboard(models.AbstractModel):
             "ml_delay_ready": bool(settings.ml_offered and settings.ml_delay_version),
             "horizon": params.horizon_days,
             "todo": todo,
-            "other_alerts": other_alerts,
+            "to_check": to_check,
             "orders": orders,
             "alerts": alert_rows,
             "cover": cover,

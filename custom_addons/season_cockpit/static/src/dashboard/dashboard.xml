@@ -73,9 +73,6 @@
                         <div class="card h-100">
                             <div class="card-header fw-bold d-flex align-items-center">
                                 <span><i class="fa fa-cubes me-1" title="Stock"/> Shortest stock</span>
-                                <a t-if="d.missing_count" href="#" class="badge text-bg-danger ms-2 text-decoration-none"
-                                   t-on-click.prevent="() => this.openList('season_cockpit.action_estimate_missing_open')">
-                                    <t t-esc="d.missing_count"/> estimates missing</a>
                                 <a href="#" class="ms-auto small fw-normal" t-on-click.prevent="() => this.openList('season_cockpit.action_cover_open')">See all stock</a>
                             </div>
                             <div class="card-body p-0">
@@ -97,25 +94,26 @@
                         </div>
                     </div>
 
-                    <!-- other alerts -->
+                    <!-- to check: supplier and data alerts, products with no forecast -->
                     <div class="col-xl-5">
                         <div class="card h-100">
-                            <div class="card-header fw-bold"><i class="fa fa-bell me-1" title="Alerts"/> Other alerts</div>
-                            <div class="card-body p-0">
-                                <table class="table table-sm table-hover mb-0 align-middle">
-                                    <tbody>
-                                        <tr t-foreach="d.other_alerts" t-as="o" t-key="o.type" class="cursor-pointer"
-                                            t-on-click="() => this.openAlerts(o.filter)">
-                                            <td t-esc="o.label"/>
-                                            <td class="text-end"><span class="badge text-bg-secondary" t-esc="o.count"/></td>
-                                        </tr>
-                                        <tr t-if="!d.other_alerts.length"><td class="text-muted p-3">No supplier or data alert.</td></tr>
-                                    </tbody>
-                                </table>
+                            <div class="card-header fw-bold d-flex align-items-center">
+                                <span><i class="fa fa-search me-1" title="To check"/> To check</span>
+                                <span class="badge text-bg-secondary ms-2" t-esc="d.to_check.length"/>
+                            </div>
+                            <div class="list-group list-group-flush">
+                                <div t-foreach="d.to_check" t-as="c" t-key="c.key" class="list-group-item d-flex align-items-start gap-3 py-3">
+                                    <i t-att-class="'fa fa-lg mt-1 ' + c.icon + (c.severity === 'medium' ? ' text-warning' : ' text-muted')" t-att-title="c.severity_label"/>
+                                    <div class="flex-grow-1" t-esc="c.text"/>
+                                    <button t-if="c.action" class="btn btn-sm btn-primary text-nowrap" t-on-click="() => this.openList(c.action)" t-esc="c.button"/>
+                                    <button t-else="" class="btn btn-sm btn-secondary text-nowrap" t-on-click="() => this.open(c.model, c.res_id)" t-esc="c.button"/>
+                                </div>
+                                <div t-if="!d.to_check.length" class="list-group-item py-3">
+                                    <span class="badge text-bg-success me-1">Fine</span>Nothing to check.
+                                </div>
                             </div>
                         </div>
                     </div>
-
                 </div>
             </div>
         </div>
