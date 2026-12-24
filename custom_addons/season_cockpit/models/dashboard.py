@@ -68,7 +68,8 @@ class SeasonCockpitDashboard(models.AbstractModel):
         alert_rows = [{
             "id": a.id,
             "type": types.get(a.alert_type),
-            "target": a.product_id.display_name or a.purchase_id.name or a.partner_id.name or "",
+            "target": a.subject or "",
+            "at_stake": a.score_label or "",
             "severity": a.severity,
             "severity_label": sevs.get(a.severity),
             "score": num(a.score) if a.score else "",

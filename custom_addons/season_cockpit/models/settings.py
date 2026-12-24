@@ -277,8 +277,8 @@ class SeasonCockpitEstimate(models.Model):
                                      "For an all-year product: expected units in any month.")
     units_off = fields.Float("Units in an off-season month",
                              help="Expected units sold in one month outside the season (seasonal products only).")
-    method = fields.Selection([("rule_history", "Last year's sales"), ("rule_starter", "Starter estimate"),
-                               ("ml", "ML")], string="Method used", readonly=True)
+    method = fields.Selection([("rule_history", "Last year's sales"), ("rule_starter", "Estimate entered"),
+                               ("ml", "Machine learning (ML)")], string="Forecast source", readonly=True)
     missing = fields.Boolean("Missing estimate", readonly=True,
                              help="No estimate and not enough history: no sales-based alert for this product.")
     last_run_as_of = fields.Date("Checked as of", readonly=True)

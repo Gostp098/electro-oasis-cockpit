@@ -11,8 +11,8 @@ class ProductProduct(models.Model):
     sc_rate = fields.Float("Expected sales per open day", compute="_compute_sc_cover", digits=(16, 2))
     sc_cover_days = fields.Float("Stock cover (open days)", compute="_compute_sc_cover", digits=(16, 1))
     sc_no_sales = fields.Boolean("Nothing expected to sell", compute="_compute_sc_cover")
-    sc_method = fields.Selection([("rule_history", "Last year's sales"), ("rule_starter", "Starter estimate"),
-                                  ("ml", "ML")], string="Method", compute="_compute_sc_cover")
+    sc_method = fields.Selection([("rule_history", "Last year's sales"), ("rule_starter", "Estimate entered"),
+                                  ("ml", "Machine learning (ML)")], string="Forecast source", compute="_compute_sc_cover")
 
     def _compute_sc_cover(self):
         storable = self.filtered(lambda p: p.detailed_type == "product" and p.id)

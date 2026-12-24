@@ -14,9 +14,11 @@ ALERT_TYPES = [
     ("supplier_drop", "Supplier reliability drop"),
     ("data_quality", "Data quality"),
 ]
-SEVERITY = [("low", "Low"), ("medium", "Medium"), ("high", "High")]
+SEVERITY = [("low", "For information"), ("medium", "To watch"), ("high", "Act now")]
 SEVERITY_RANK = {"low": 1, "medium": 2, "high": 3}
-METHODS = [("rule_starter", "Rules: starter estimate"), ("rule_history", "Rules: last year's sales"), ("ml", "ML")]
+# same words on every screen (alerts, stock, estimates)
+METHODS = [("rule_starter", "Estimate entered"), ("rule_history", "Last year's sales"), ("ml", "Machine learning (ML)")]
+REVIEWS = [("new", "Not given yet"), ("relevant", "Useful"), ("not_relevant", "Not useful")]
 REVIEW_FIELDS = {"review_state", "review_comment", "reviewer_id", "review_date"}
 
 
@@ -48,6 +50,8 @@ class SeasonCockpitAlert(models.Model):
     _rec_name = "name"
 
     name = fields.Char(compute="_compute_name", store=True)
+    subject = fields.Char("About", compute="_compute_name", store=True,
+                          help="The product, purchase order or supplier the alert is about.")
     key = fields.Char(required=True, index=True, readonly=True,
                       help="Identifies the problem: one problem = one open alert.")
     alert_type = fields.Selection(ALERT_TYPES, "Type", required=True, readonly=True)
@@ -55,56 +59,85 @@ class SeasonCockpitAlert(models.Model):
     partner_id = fields.Many2one("res.partner", "Supplier", readonly=True)
     purchase_id = fields.Many2one("purchase.order", "Purchase order", readonly=True)
     supplierinfo_id = fields.Many2one("product.supplierinfo", "Supplier line", readonly=True, ondelete="set null")
-    as_of_date = fields.Date("As of", readonly=True)
-    severity = fields.Selection(SEVERITY, readonly=True)
+    as_of_date = fields.Date("Calculated as of", readonly=True,
+                             help="The alert uses only what was known at the end of this day.")
+    severity = fields.Selection(SEVERITY, "Urgency", readonly=True,
+                                help="Act now: already out of stock, stock-out within half the watch period "
+                                     "(7 days by default), or the last day to order has passed. "
+                                     "To watch: look at it this week. For information: nothing urgent.")
     severity_rank = fields.Integer(compute="_compute_severity_rank", store=True)
-    method = fields.Selection(METHODS, readonly=True)
-    score = fields.Float(readonly=True, digits=(16, 1))
-    score_label = fields.Char("Score means", compute="_compute_score_label")
-    model_version = fields.Char("Model version", readonly=True, help="Empty for rules.")
-    low_confidence = fields.Boolean("Low confidence", readonly=True)
+    method = fields.Selection(METHODS, "Forecast source", readonly=True,
+                              help="Where the expected sales come from: last year's sales, the estimate you entered, "
+                                   "or the machine-learning model.")
+    score = fields.Float("Amount at stake (number)", readonly=True, digits=(16, 1),
+                         help="Used to sort the alerts. The text version, with its unit, is in 'At stake'.")
+    score_label = fields.Char("At stake", compute="_compute_score_label",
+                              help="Stock-out and order date: sales that could be lost (TND, not profit). "
+                                   "Dead stock: money tied up in stock, at cost (TND). "
+                                   "Supplier: rise in the share of late deliveries (percentage points).")
+    model_version = fields.Char("Model version", readonly=True, help="Empty when the rules are used.")
+    low_confidence = fields.Boolean("Uncertain forecast", readonly=True,
+                                    help="The supplier has too few known deliveries: a default delay is used.")
     explanation = fields.Text(readonly=True)
-    date_run_out = fields.Date("Runs out on", readonly=True)
-    date_order_by = fields.Date("Order by", readonly=True)
+    date_run_out = fields.Date("Runs out around", readonly=True)
+    date_order_by = fields.Date("Order at the latest on", readonly=True)
     suggested_partner_id = fields.Many2one("res.partner", "Suggested supplier", readonly=True)
-    suggested_qty = fields.Float("Suggested quantity", readonly=True, digits="Product Unit of Measure")
+    suggested_qty = fields.Float("Suggested quantity (units)", readonly=True, digits="Product Unit of Measure")
     draft_purchase_id = fields.Many2one("purchase.order", "Draft purchase order", readonly=True, copy=False)
     discount_id = fields.Many2one("season.cockpit.discount", "Discount", readonly=True, copy=False)
     discount_active = fields.Boolean(compute="_compute_discount_active")
     data_json = fields.Text("Calculation details", readonly=True)
-    review_state = fields.Selection([("new", "New"), ("relevant", "Relevant"), ("not_relevant", "Not relevant")],
-                                    "Review", default="new", required=True)
+    review_state = fields.Selection(REVIEWS, "Your opinion", default="new", required=True,
+                                    help="Say whether this alert helped you. It measures the quality of the alerts; "
+                                         "it does not change the calculation.")
     review_comment = fields.Text("Comment")
-    reviewer_id = fields.Many2one("res.users", "Reviewer", readonly=True)
-    review_date = fields.Datetime("Review date", readonly=True)
-    is_open = fields.Boolean("Still open", default=True, readonly=True)
-    date_opened = fields.Date("First seen", readonly=True)
+    reviewer_id = fields.Many2one("res.users", "Given by", readonly=True)
+    review_date = fields.Datetime("Given on", readonly=True)
+    is_open = fields.Boolean("Open", default=True, readonly=True,
+                             help="Closed: the problem was not found again at the last calculation.")
+    date_opened = fields.Date("Detected on", readonly=True)
     date_closed = fields.Date("Closed on", readonly=True)
     company_currency_id = fields.Many2one(related="product_id.currency_id")
 
     @api.depends("alert_type", "product_id", "partner_id", "purchase_id")
     def _compute_name(self):
-        types = dict(self._fields["alert_type"]._description_selection(self.env))
+        # stored: written in the shop's language (settings), not in the language of whoever triggered the calculation
+        lang = self.env["season.cockpit.settings"]._get().lang or self.env.lang
+        types = dict(self.with_context(lang=lang)._fields["alert_type"]._description_selection(
+            self.with_context(lang=lang).env))
         for a in self:
-            target = a.product_id.display_name or a.purchase_id.name or a.partner_id.name or ""
-            a.name = "%s: %s" % (types.get(a.alert_type, ""), target)
+            a.subject = (a.product_id.with_context(lang=lang).display_name or a.purchase_id.name
+                         or a.partner_id.name or "")
+            a.name = "%s : %s" % (types.get(a.alert_type, ""), a.subject) if lang.startswith("fr") \
+                else "%s: %s" % (types.get(a.alert_type, ""), a.subject)
+
+    @api.model
+    def _refresh_names(self):
+        """Upgrade step: rewrite the stored titles in the shop's language (reviews untouched)."""
+        alerts = self.sudo().with_context(active_test=False).search([])
+        for name in ("name", "subject"):
+            self.env.add_to_compute(self._fields[name], alerts)
+        alerts.flush_recordset(["name", "subject"])
 
     @api.depends("severity")
     def _compute_severity_rank(self):
         for a in self:
             a.severity_rank = SEVERITY_RANK.get(a.severity, 0)
 
+    @api.depends("alert_type", "score")
     def _compute_score_label(self):
-        cur = self.env.company.currency_id.name
+        cur = self.env.company.currency_id.name or ""
+        lang = self.env.lang or "en_US"
         for a in self:
+            amount = format_number(a.score, lang)
             if a.alert_type in ("stockout", "orderby"):
-                a.score_label = _("Estimated sales at risk (%s), not profit", cur)
+                a.score_label = _("%(amount)s %(cur)s of sales at risk", amount=amount, cur=cur)
             elif a.alert_type == "dead_stock":
-                a.score_label = _("Stock left over, at cost (%s)", cur)
+                a.score_label = _("%(amount)s %(cur)s tied up", amount=amount, cur=cur)
             elif a.alert_type == "supplier_drop":
-                a.score_label = _("Increase in late share (points)")
+                a.score_label = _("+%(amount)s points of late deliveries", amount=amount)
             else:
-                a.score_label = _("No score")
+                a.score_label = ""
 
     # ---- access: owners may only review ------------------------------------
     def write(self, vals):

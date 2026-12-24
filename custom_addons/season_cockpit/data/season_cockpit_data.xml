@@ -4,6 +4,8 @@
     <function model="season.cockpit.season" name="_seed_defaults"/>
     <!-- Idempotent: turns on Odoo's Pricelists feature and creates the standard price list once (for discounts). -->
     <function model="season.cockpit.settings" name="_setup_pricelists"/>
+    <!-- Idempotent: alert titles and "About" in the shop's language (reviews are not touched). -->
+    <function model="season.cockpit.alert" name="_refresh_names"/>
 
     <record id="ir_cron_season_cockpit" model="ir.cron">
         <field name="name">Season Cockpit: daily alerts</field>

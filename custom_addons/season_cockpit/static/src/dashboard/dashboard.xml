@@ -106,7 +106,7 @@
                                 <span class="badge text-bg-secondary ms-1" t-esc="d.alerts.length"/></div>
                             <div class="card-body p-0">
                                 <table class="table table-sm table-hover mb-0">
-                                    <thead><tr><th>Severity</th><th>Type</th><th>About</th><th class="w-50">Explanation</th><th class="text-end">Score</th><th>Review</th></tr></thead>
+                                    <thead><tr><th>Urgency</th><th>Type</th><th>About</th><th class="w-50">Explanation</th><th class="text-end">At stake</th><th>Your opinion</th></tr></thead>
                                     <tbody>
                                         <tr t-foreach="d.alerts" t-as="a" t-key="a.id" class="cursor-pointer"
                                             t-on-click="() => this.open('season.cockpit.alert', a.id)">
@@ -121,7 +121,7 @@
                                                 </div>
                                             </td>
                                             <td class="small"><t t-esc="a.explanation"/></td>
-                                            <td class="text-end text-nowrap"><t t-esc="a.score"/> <span class="text-muted small" t-esc="a.score_unit"/></td>
+                                            <td class="text-end text-nowrap" t-esc="a.at_stake"/>
                                             <td class="text-nowrap">
                                                 <span t-att-class="'badge me-1 text-bg-' + (a.review === 'relevant' ? 'success' : a.review === 'not_relevant' ? 'secondary' : 'light')" t-esc="a.review_label"/>
                                                 <button class="btn btn-sm btn-link p-0 me-1" title="Relevant"

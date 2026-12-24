@@ -82,7 +82,7 @@ class SeasonCockpitDigest(models.AbstractModel):
             "counts": counts,
             "orders": [{k: o[k] for k in ("product", "supplier", "order_by", "qty", "run_out", "type")}
                        for o in data["orders"]],
-            "alerts": [{k: a[k] for k in ("type", "target", "severity", "severity_label", "score", "score_unit",
+            "alerts": [{k: a[k] for k in ("type", "target", "severity", "severity_label", "score", "score_unit", "at_stake",
                                           "explanation", "review_label")} for a in alerts],
         }
 
