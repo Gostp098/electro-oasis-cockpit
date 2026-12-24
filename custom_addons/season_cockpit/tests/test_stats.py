@@ -101,6 +101,7 @@ class TestStatsPage(TransactionCase):
         cls.prod = cls._product("SC-STAT-1", 70.0)
         cls.free = cls._product("SC-STAT-0", 0.0)       # no cost
         cls.Stats = env["season.cockpit.stats"]
+        env["ir.config_parameter"].sudo().set_param("ir_attachment.location", "db")   # avatars: not in the filestore
         cls.owner = new_test_user(env, "sc_stats_owner", groups="base.group_user,season_cockpit.group_owner")
         cls.plain = new_test_user(env, "sc_stats_plain", groups="base.group_user")
 
