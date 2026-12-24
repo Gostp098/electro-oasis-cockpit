@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 17.0-20260930\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 14:10+0000\n"
-"PO-Revision-Date: 2026-12-24 14:10+0000\n"
+"POT-Creation-Date: 2026-12-24 14:15+0000\n"
+"PO-Revision-Date: 2026-12-24 14:15+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -241,6 +241,13 @@ msgid ""
 "A stock-out alert is raised when the stock will run out within this many "
 "calendar days."
 msgstr "Une alerte de rupture est levée quand le stock sera épuisé dans ce nombre de jours calendaires."
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/dashboard.py:0
+#, python-format
+msgid "A supplier is late more often than before"
+msgstr "Un fournisseur est plus souvent en retard qu'avant"
 
 #. module: season_cockpit
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_alert__subject
@@ -1081,9 +1088,11 @@ msgid "Estimate entered"
 msgstr "Estimation saisie"
 
 #. module: season_cockpit
+#. odoo-javascript
 #. odoo-python
 #: code:addons/season_cockpit/models/dashboard.py:0
 #: code:addons/season_cockpit/models/dashboard.py:0
+#: code:addons/season_cockpit/static/src/dashboard/dashboard.xml:0
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_cover_line__missing
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_estimate__missing
 #: model_terms:ir.ui.view,arch_db:season_cockpit.view_cover_line_search
@@ -1173,6 +1182,7 @@ msgstr "Février"
 
 #. module: season_cockpit
 #. odoo-javascript
+#: code:addons/season_cockpit/static/src/dashboard/dashboard.xml:0
 #: code:addons/season_cockpit/static/src/dashboard/dashboard.xml:0
 #: code:addons/season_cockpit/static/src/stats/stats.xml:0
 #: model:ir.model.fields.selection,name:season_cockpit.selection__season_cockpit_cover_line__level__ok
@@ -1715,6 +1725,13 @@ msgid "Missed sales"
 msgstr "Ventes manquées"
 
 #. module: season_cockpit
+#. odoo-javascript
+#: code:addons/season_cockpit/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Missing"
+msgstr "Manquante"
+
+#. module: season_cockpit
 #: model:ir.actions.server,name:season_cockpit.action_estimate_missing_open
 msgid "Missing estimates"
 msgstr "Estimations manquantes"
@@ -1773,6 +1790,13 @@ msgstr "Nom"
 #, python-format
 msgid "Need"
 msgstr "Besoin"
+
+#. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/dashboard.py:0
+#, python-format
+msgid "Negative stock, overdue orders or missing lead times to check"
+msgstr "Stock négatif, commandes en retard ou délais fournisseur manquants à vérifier"
 
 #. module: season_cockpit
 #. odoo-python
@@ -2123,6 +2147,7 @@ msgstr "Seul un administrateur de Cockpit peut entraîner les modèles."
 
 #. module: season_cockpit
 #. odoo-javascript
+#: code:addons/season_cockpit/static/src/dashboard/dashboard.xml:0
 #: code:addons/season_cockpit/static/src/dashboard/dashboard.xml:0
 #: code:addons/season_cockpit/static/src/dashboard/dashboard.xml:0
 #: code:addons/season_cockpit/static/src/dashboard/dashboard.xml:0
@@ -3698,13 +3723,6 @@ msgstr "estimée"
 #, python-format
 msgid "estimates missing"
 msgstr "estimations manquantes"
-
-#. module: season_cockpit
-#. odoo-javascript
-#: code:addons/season_cockpit/static/src/dashboard/dashboard.xml:0
-#, python-format
-msgid "estimates missing:"
-msgstr "estimations manquantes :"
 
 #. module: season_cockpit
 #. odoo-python

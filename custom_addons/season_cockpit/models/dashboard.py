@@ -136,8 +136,13 @@ class SeasonCockpitDashboard(models.AbstractModel):
         for a in alerts.filtered(lambda a: a.alert_type in ("supplier_drop", "data_quality")):
             others.setdefault(a.alert_type, 0)
             others[a.alert_type] += 1
-        other_alerts = [{"type": t, "label": types.get(t), "count": n,
-                         "filter": "supplier" if t == "supplier_drop" else "dq"} for t, n in others.items()]
+        hints = {
+            "supplier_drop": (_("A supplier is late more often than before"), "fa-truck"),
+            "data_quality": (_("Negative stock, overdue orders or missing lead times to check"), "fa-database"),
+        }
+        other_alerts = [{"type": t, "label": types.get(t), "count": n, "hint": hints[t][0], "icon": hints[t][1],
+                         "filter": "supplier" if t == "supplier_drop" else "dq"}
+                        for t, n in sorted(others.items())]
 
         # ---- all open alerts (the weekly email lists them) -----------------
         alert_rows = [{
@@ -178,7 +183,8 @@ class SeasonCockpitDashboard(models.AbstractModel):
             rows = [c for c in cover if (c["missing"] if method is None else c["method"] == methods.get(method))]
             if rows:
                 parts.append({"key": method or "missing", "label": methods.get(method) if method else _("Estimate missing"),
-                              "count": len(rows), "pct": round(100.0 * len(rows) / len(cover), 1), "cls": cls})
+                              "count": len(rows), "pct": round(100.0 * len(rows) / len(cover), 1), "cls": cls,
+                              "pct_label": num(100.0 * len(rows) / len(cover)) + " %"})
         forecast = {
             "total": len(cover),
             "parts": parts,

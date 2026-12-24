@@ -101,51 +101,63 @@
                     <div class="col-xl-5 d-flex flex-column gap-3">
                         <div class="card">
                             <div class="card-header fw-bold"><i class="fa fa-bell me-1" title="Alerts"/> Other alerts</div>
-                            <div class="card-body p-0">
-                                <table class="table table-sm table-hover mb-0 align-middle">
-                                    <tbody>
-                                        <tr t-foreach="d.other_alerts" t-as="o" t-key="o.type" class="cursor-pointer"
-                                            t-on-click="() => this.openAlerts(o.filter)">
-                                            <td t-esc="o.label"/>
-                                            <td class="text-end"><span class="badge text-bg-secondary" t-esc="o.count"/></td>
-                                        </tr>
-                                        <tr t-if="!d.other_alerts.length"><td class="text-muted p-3">No supplier or data alert.</td></tr>
-                                    </tbody>
-                                </table>
+                            <div class="list-group list-group-flush">
+                                <a t-foreach="d.other_alerts" t-as="o" t-key="o.type" href="#"
+                                   class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3"
+                                   t-on-click.prevent="() => this.openAlerts(o.filter)">
+                                    <i t-att-class="'fa fa-lg text-muted ' + o.icon" t-att-title="o.label"/>
+                                    <div class="flex-grow-1">
+                                        <div class="fw-semibold" t-esc="o.label"/>
+                                        <div class="small text-muted" t-esc="o.hint"/>
+                                    </div>
+                                    <span class="fs-4 fw-bold" t-esc="o.count"/>
+                                    <i class="fa fa-chevron-right text-muted" title="Open"/>
+                                </a>
+                                <div t-if="!d.other_alerts.length" class="list-group-item py-3">
+                                    <span class="badge text-bg-success me-1">Fine</span>No supplier or data alert.
+                                </div>
                             </div>
                         </div>
 
                         <div class="card">
                             <div class="card-header fw-bold d-flex align-items-center">
                                 <span><i class="fa fa-line-chart me-1" title="Forecasts"/> Forecast sources</span>
+                                <i class="fa fa-info-circle ms-2 text-muted"
+                                   title="Products with about 13 months of sales use last year's sales. Newer products need an estimate of their monthly sales; without it they get no stock alert."/>
                                 <span class="ms-auto small fw-normal text-muted"><t t-esc="d.forecast.total"/> stored products</span>
                             </div>
                             <div class="card-body">
-                                <div class="progress mb-3" style="height: 1.4rem" title="Forecast source of each stored product">
+                                <div class="progress mb-3" style="height: 0.5rem" title="Forecast source of each stored product">
                                     <div t-foreach="d.forecast.parts" t-as="p" t-key="p.key" role="progressbar"
                                          t-att-class="'progress-bar bg-' + p.cls" t-att-style="'width: ' + p.pct + '%'"
                                          t-att-aria-valuenow="p.pct" aria-valuemin="0" aria-valuemax="100"
-                                         t-att-title="p.label + ': ' + p.count" t-esc="p.count"/>
+                                         t-att-title="p.label + ': ' + p.count"/>
                                 </div>
-                                <div class="d-flex flex-wrap gap-3 small mb-2">
-                                    <span t-foreach="d.forecast.parts" t-as="p" t-key="p.key">
-                                        <span t-att-class="'badge text-bg-' + p.cls + ' me-1'" t-esc="p.count"/><t t-esc="p.label"/>
-                                    </span>
-                                </div>
-                                <p class="small text-muted mb-2">Products with about 13 months of sales use last year's sales. Newer products need an estimate of their monthly sales; without it they get no stock alert.</p>
-                                <t t-if="d.forecast.missing.length">
-                                    <div class="alert alert-danger py-2 mb-2" role="alert">
-                                        <b><t t-esc="d.missing_count"/> estimates missing:</b>
-                                        <t t-foreach="d.forecast.missing" t-as="m" t-key="m.product_id"><t t-esc="m.product"/><t t-if="!m_last">, </t></t>
+                                <table class="table table-sm table-borderless align-middle mb-0">
+                                    <tbody>
+                                        <tr t-foreach="d.forecast.parts" t-as="p" t-key="p.key">
+                                            <td style="width: 1.5rem"><span t-att-class="'d-inline-block rounded-circle bg-' + p.cls"
+                                                                          style="width: 0.75rem; height: 0.75rem"/></td>
+                                            <td t-esc="p.label"/>
+                                            <td class="text-end fw-bold fs-5" t-esc="p.count"/>
+                                            <td class="text-end text-muted" style="width: 4rem" t-esc="p.pct_label"/>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <div t-if="d.forecast.missing.length" class="border border-danger rounded p-3 mt-3">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <span class="fw-semibold text-danger"><i class="fa fa-exclamation-circle me-1" title="Missing"/>Estimate missing</span>
+                                        <button class="btn btn-primary btn-sm ms-auto" t-on-click="() => this.openList('season_cockpit.action_estimate_missing_open')">
+                                            <i class="fa fa-pencil" title="Enter"/> Enter the missing estimates</button>
                                     </div>
-                                    <button class="btn btn-primary btn-sm" t-on-click="() => this.openList('season_cockpit.action_estimate_missing_open')">
-                                        <i class="fa fa-pencil" title="Enter"/> Enter the missing estimates</button>
-                                </t>
-                                <t t-else="">
-                                    <p class="small mb-2"><span class="badge text-bg-success me-1">Fine</span>No estimate missing.</p>
-                                    <button class="btn btn-link btn-sm p-0" t-on-click="() => this.openList('season_cockpit.action_estimate_open')">
+                                    <span t-foreach="d.forecast.missing" t-as="m" t-key="m.product_id"
+                                          class="badge rounded-pill text-bg-light border me-1" t-esc="m.product"/>
+                                </div>
+                                <div t-else="" class="d-flex align-items-center mt-3">
+                                    <span class="small"><span class="badge text-bg-success me-1">Fine</span>No estimate missing.</span>
+                                    <button class="btn btn-link btn-sm ms-auto p-0" t-on-click="() => this.openList('season_cockpit.action_estimate_open')">
                                         <i class="fa fa-pencil" title="Change"/> Change the estimates</button>
-                                </t>
+                                </div>
                             </div>
                         </div>
                     </div>
