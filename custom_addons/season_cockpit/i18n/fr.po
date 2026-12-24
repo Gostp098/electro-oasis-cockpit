@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 17.0-20260930\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 13:50+0000\n"
-"PO-Revision-Date: 2026-12-24 13:50+0000\n"
+"POT-Creation-Date: 2026-12-24 14:06+0000\n"
+"PO-Revision-Date: 2026-12-24 14:06+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -185,8 +185,8 @@ msgstr "(ventes manquées, estimation)"
 #. odoo-javascript
 #: code:addons/season_cockpit/static/src/stats/stats.xml:0
 #, python-format
-msgid "(money tied up, from the dead-stock alerts)"
-msgstr "(argent immobilisé, d'après les alertes de stock dormant)"
+msgid "(money tied up)"
+msgstr "(argent immobilisé)"
 
 #. module: season_cockpit
 #. odoo-javascript
@@ -367,6 +367,8 @@ msgstr "Déjà commandé : %(order)s"
 
 #. module: season_cockpit
 #. odoo-javascript
+#: code:addons/season_cockpit/static/src/stats/stats.xml:0
+#: code:addons/season_cockpit/static/src/stats/stats.xml:0
 #: code:addons/season_cockpit/static/src/stats/stats.xml:0
 #, python-format
 msgid "Amount"
@@ -1144,7 +1146,6 @@ msgstr "Février"
 #. module: season_cockpit
 #. odoo-javascript
 #: code:addons/season_cockpit/static/src/stats/stats.xml:0
-#: code:addons/season_cockpit/static/src/stats/stats.xml:0
 #: model:ir.model.fields.selection,name:season_cockpit.selection__season_cockpit_cover_line__level__ok
 #: model_terms:ir.ui.view,arch_db:season_cockpit.view_cover_line_search
 #, python-format
@@ -1218,6 +1219,15 @@ msgstr "Du %(start)s au %(end)s. Hors taxes, commandes confirmées uniquement. P
 
 #. module: season_cockpit
 #. odoo-javascript
+#: code:addons/season_cockpit/static/src/stats/stats.xml:0
+#, python-format
+msgid "From the dead-stock alerts."
+msgstr "D'après les alertes de stock dormant."
+
+#. module: season_cockpit
+#. odoo-javascript
+#: code:addons/season_cockpit/static/src/stats/stats.xml:0
+#: code:addons/season_cockpit/static/src/stats/stats.xml:0
 #: code:addons/season_cockpit/static/src/stats/stats.xml:0
 #, python-format
 msgid "Getting worse"
@@ -1430,11 +1440,23 @@ msgid "Late"
 msgstr "En retard"
 
 #. module: season_cockpit
+#. odoo-python
+#: code:addons/season_cockpit/models/stats.py:0
+#, python-format
+msgid ""
+"Late = delivered more than %(days)s days after the planned date. Often late:"
+" %(often)s %% of deliveries or more; sometimes late: %(some)s %% or more. "
+"Usual delay = days after the planned date expected by the forecast in use "
+"(rules: 80 %% of the past deliveries arrived within it). Calculated as of "
+"%(day)s."
+msgstr "En retard = livré plus de %(days)s jours après la date prévue. Souvent en retard : %(often)s %% des livraisons ou plus ; parfois en retard : %(some)s %% ou plus. Retard habituel = jours après la date prévue attendus par la prévision utilisée (règles : 80 %% des livraisons passées sont arrivées dans ce délai). Calculé au %(day)s."
+
+#. module: season_cockpit
 #. odoo-javascript
 #: code:addons/season_cockpit/static/src/stats/stats.xml:0
 #, python-format
-msgid "Late deliveries (%)"
-msgstr "Livraisons en retard (%)"
+msgid "Late deliveries"
+msgstr "Livraisons en retard"
 
 #. module: season_cockpit
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_settings__late_threshold_days
@@ -1667,8 +1689,8 @@ msgstr "Lundi"
 #. odoo-javascript
 #: code:addons/season_cockpit/static/src/stats/stats.xml:0
 #, python-format
-msgid "Money lost"
-msgstr "Argent perdu"
+msgid "Month"
+msgstr "Mois"
 
 #. module: season_cockpit
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_settings__ml_months
@@ -1682,6 +1704,7 @@ msgstr "Mois de ventes nécessaires pour le ML"
 
 #. module: season_cockpit
 #. odoo-javascript
+#: code:addons/season_cockpit/static/src/stats/stats.xml:0
 #: code:addons/season_cockpit/static/src/stats/stats.xml:0
 #, python-format
 msgid "Most purchased"
@@ -1782,6 +1805,7 @@ msgstr "Aucun produit vendu à perte sur cette période. Marges les plus faibles
 #. module: season_cockpit
 #. odoo-javascript
 #: code:addons/season_cockpit/static/src/stats/stats.xml:0
+#: code:addons/season_cockpit/static/src/stats/stats.xml:0
 #, python-format
 msgid "No purchase in this period."
 msgstr "Aucun achat sur cette période."
@@ -1836,6 +1860,13 @@ msgstr "Aucune alerte fournisseur ou données."
 #, python-format
 msgid "No supplier order on the way."
 msgstr "Aucune commande fournisseur en cours."
+
+#. module: season_cockpit
+#. odoo-javascript
+#: code:addons/season_cockpit/static/src/stats/stats.xml:0
+#, python-format
+msgid "No supplier with deliveries yet."
+msgstr "Aucun fournisseur avec des livraisons pour l'instant."
 
 #. module: season_cockpit
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_discount__list_price
@@ -1929,6 +1960,13 @@ msgid ""
 "Off: rules. On: ML for suppliers with enough deliveries. Alerts are "
 "recalculated at once."
 msgstr "Désactivé : règles. Activé : ML pour les fournisseurs avec assez de livraisons. Les alertes sont recalculées aussitôt."
+
+#. module: season_cockpit
+#. odoo-javascript
+#: code:addons/season_cockpit/static/src/stats/stats.xml:0
+#, python-format
+msgid "Often late"
+msgstr "Souvent en retard"
 
 #. module: season_cockpit
 #: model_terms:ir.ui.view,arch_db:season_cockpit.view_cover_line_search
@@ -2388,7 +2426,6 @@ msgstr "Statut de la commande fournisseur"
 #. odoo-python
 #: code:addons/season_cockpit/models/stats.py:0
 #: code:addons/season_cockpit/static/src/stats/stats.xml:0
-#: code:addons/season_cockpit/static/src/stats/stats.xml:0
 #, python-format
 msgid "Purchases"
 msgstr "Achats"
@@ -2455,6 +2492,13 @@ msgstr "Régularisation (choisie sur la validation)"
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_alert__purchase_id
 msgid "Related purchase order"
 msgstr "Commande fournisseur liée"
+
+#. module: season_cockpit
+#. odoo-javascript
+#: code:addons/season_cockpit/static/src/stats/stats.xml:0
+#, python-format
+msgid "Reliable"
+msgstr "Fiable"
 
 #. module: season_cockpit
 #. odoo-python
@@ -2557,6 +2601,7 @@ msgstr "Rupture vers le"
 #. odoo-javascript
 #. odoo-python
 #: code:addons/season_cockpit/models/stats.py:0
+#: code:addons/season_cockpit/static/src/stats/stats.xml:0
 #: code:addons/season_cockpit/static/src/stats/stats.xml:0
 #: code:addons/season_cockpit/static/src/stats/stats.xml:0
 #, python-format
@@ -2805,6 +2850,7 @@ msgstr "Stocks les plus courts"
 #. module: season_cockpit
 #. odoo-javascript
 #: code:addons/season_cockpit/static/src/stats/stats.xml:0
+#: code:addons/season_cockpit/static/src/stats/stats.xml:0
 #, python-format
 msgid "Sold below cost"
 msgstr "Vendus à perte"
@@ -2823,6 +2869,27 @@ msgstr "Vendu par jour ouvert avant (unités)"
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_discount__rate_during
 msgid "Sold per open day during (units)"
 msgstr "Vendu par jour ouvert pendant (unités)"
+
+#. module: season_cockpit
+#. odoo-javascript
+#: code:addons/season_cockpit/static/src/stats/stats.xml:0
+#, python-format
+msgid "Sometimes late"
+msgstr "Parfois en retard"
+
+#. module: season_cockpit
+#. odoo-javascript
+#: code:addons/season_cockpit/static/src/stats/stats.xml:0
+#, python-format
+msgid "Spending per month"
+msgstr "Dépenses par mois"
+
+#. module: season_cockpit
+#. odoo-javascript
+#: code:addons/season_cockpit/static/src/stats/stats.xml:0
+#, python-format
+msgid "Spending per supplier"
+msgstr "Dépenses par fournisseur"
 
 #. module: season_cockpit
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_settings__pricelist_id
@@ -2911,6 +2978,7 @@ msgstr "Rupture et date de commande : ventes qui pourraient être perdues (TND, 
 #. module: season_cockpit
 #. odoo-javascript
 #: code:addons/season_cockpit/static/src/stats/stats.xml:0
+#: code:addons/season_cockpit/static/src/stats/stats.xml:0
 #, python-format
 msgid "Stock-outs"
 msgstr "Ruptures"
@@ -2991,6 +3059,7 @@ msgstr "Dimanche"
 #: code:addons/season_cockpit/models/po_wizard.py:0
 #: code:addons/season_cockpit/static/src/stats/stats.xml:0
 #: code:addons/season_cockpit/static/src/stats/stats.xml:0
+#: code:addons/season_cockpit/static/src/stats/stats.xml:0
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_alert__partner_id
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_po_wizard__partner_id
 #, python-format
@@ -3042,7 +3111,11 @@ msgid "Supplier reliability drop"
 msgstr "Baisse de fiabilité fournisseur"
 
 #. module: season_cockpit
+#. odoo-javascript
+#: code:addons/season_cockpit/static/src/stats/stats.xml:0
+#: code:addons/season_cockpit/static/src/stats/stats.xml:0
 #: model_terms:ir.ui.view,arch_db:season_cockpit.view_settings_form
+#, python-format
 msgid "Suppliers"
 msgstr "Fournisseurs"
 
@@ -3390,6 +3463,7 @@ msgstr "Période ou classement inconnu."
 #. module: season_cockpit
 #. odoo-javascript
 #: code:addons/season_cockpit/static/src/stats/stats.xml:0
+#: code:addons/season_cockpit/static/src/stats/stats.xml:0
 #, python-format
 msgid "Unsold stock"
 msgstr "Stock invendu"
@@ -3573,6 +3647,13 @@ msgid "expected sales"
 msgstr "les ventes prévues"
 
 #. module: season_cockpit
+#. odoo-javascript
+#: code:addons/season_cockpit/static/src/stats/stats.xml:0
+#, python-format
+msgid "getting worse"
+msgstr "se dégradent"
+
+#. module: season_cockpit
 #: model_terms:ir.ui.view,arch_db:season_cockpit.view_settings_form
 msgid "http://localhost:5678/webhook/season-cockpit-digest"
 msgstr "http://localhost:5678/webhook/season-cockpit-digest"
@@ -3650,11 +3731,32 @@ msgid "no: below cost"
 msgstr "non : sous le prix de revient"
 
 #. module: season_cockpit
+#. odoo-javascript
+#: code:addons/season_cockpit/static/src/stats/stats.xml:0
+#, python-format
+msgid "often late"
+msgstr "souvent en retard"
+
+#. module: season_cockpit
 #. odoo-python
 #: code:addons/season_cockpit/models/dashboard.py:0
 #, python-format
 msgid "pts"
 msgstr "pts"
+
+#. module: season_cockpit
+#. odoo-javascript
+#: code:addons/season_cockpit/static/src/stats/stats.xml:0
+#, python-format
+msgid "reliable"
+msgstr "fiables"
+
+#. module: season_cockpit
+#. odoo-javascript
+#: code:addons/season_cockpit/static/src/stats/stats.xml:0
+#, python-format
+msgid "sometimes late"
+msgstr "parfois en retard"
 
 #. module: season_cockpit
 #. odoo-python
@@ -3676,6 +3778,13 @@ msgstr "les plus fortes ventes"
 #, python-format
 msgid "the most units sold"
 msgstr "le plus d'unités vendues"
+
+#. module: season_cockpit
+#. odoo-javascript
+#: code:addons/season_cockpit/static/src/stats/stats.xml:0
+#, python-format
+msgid "too few deliveries"
+msgstr "trop peu de livraisons"
 
 #. module: season_cockpit
 #. odoo-javascript

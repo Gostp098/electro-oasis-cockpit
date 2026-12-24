@@ -312,6 +312,9 @@ class SeasonCockpitStats(models.AbstractModel):
 
         # supplier reliability (moved from the dashboard)
         reliability = self.env["season.cockpit.dashboard"]._supplier_rows()
+        for r in reliability:
+            r["level"] = S.lateness_level(r["late_pct"], r["low"])
+        reliability.sort(key=lambda r: (not r["drop"], S.LATE_RANK[r["level"]], -r["late_pct"], r["name"]))
 
         # ---- 5. sales trend ---------------------------------------------------------
         categ_of = {pid: (p.categ_id.id, p.categ_id.display_name) for pid, p in products.items()}
@@ -358,6 +361,14 @@ class SeasonCockpitStats(models.AbstractModel):
             "purchase_months": purchase_months, "suppliers": suppliers[:S.TOP], "top_bought": top_bought,
             "open_orders": open_orders, "late_count": sum(1 for o in open_orders if o["late"]),
             "reliability": reliability,
+            "reliability_counts": {level: sum(1 for r in reliability if r["level"] == level) for level in S.LATE_RANK},
+            "drop_count": sum(1 for r in reliability if r["drop"]),
+            "reliability_note": _("Late = delivered more than %(days)s days after the planned date. Often late: "
+                                  "%(often)s %% of deliveries or more; sometimes late: %(some)s %% or more. Usual delay = days "
+                                  "after the planned date expected by the forecast in use (rules: 80 %% of the past "
+                                  "deliveries arrived within it). Calculated as of %(day)s.",
+                                  days=settings.late_threshold_days, day=day(as_of), often=num(S.OFTEN_LATE_PCT),
+                                  some=num(S.SOMETIMES_LATE_PCT)),
             "trend": trend,
         }
 

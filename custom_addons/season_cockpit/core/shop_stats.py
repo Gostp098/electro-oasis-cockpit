@@ -19,6 +19,21 @@ from datetime import date, timedelta
 
 MIN_IN_STOCK_DAYS = 20
 TOP = 5
+# Statistics display only (not used by the alerts): share of late deliveries
+OFTEN_LATE_PCT = 50.0
+SOMETIMES_LATE_PCT = 20.0
+LATE_RANK = {"often": 0, "sometimes": 1, "reliable": 2, "uncertain": 3}
+
+
+def lateness_level(late_pct, uncertain):
+    """'often' / 'sometimes' / 'reliable', or 'uncertain' when there are too few deliveries."""
+    if uncertain:
+        return "uncertain"
+    if late_pct >= OFTEN_LATE_PCT:
+        return "often"
+    if late_pct >= SOMETIMES_LATE_PCT:
+        return "sometimes"
+    return "reliable"
 
 
 def shift_year(day, years=-1):
