@@ -168,7 +168,7 @@
                         <div class="card h-100">
                             <div class="card-header"><i class="fa fa-arrow-down me-2" title="Sold below cost"/>Sold below cost <span class="text-muted small fw-normal">(real loss)</span></div>
                             <div class="card-body p-0">
-                                <table t-if="d.below.length" class="table o_sc_table">
+                                <table t-if="d.below.length" class="table o_sc_table o_sc_compact">
                                     <thead><tr><th>Product</th><th class="text-end">Units</th><th class="text-end">Loss</th></tr></thead>
                                     <tbody>
                                         <tr t-foreach="d.below" t-as="r" t-key="r.product_id">
@@ -179,7 +179,7 @@
                                 </table>
                                 <t t-else="">
                                     <div class="o_sc_card_hint pb-2"><span class="badge text-bg-success me-1">Fine</span>No product sold below cost in this period. Lowest margins:</div>
-                                    <table class="table o_sc_table">
+                                    <table class="table o_sc_table o_sc_compact">
                                         <thead><tr><th>Product</th><th class="text-end">Margin rate</th><th class="text-end">Margin</th></tr></thead>
                                         <tbody>
                                             <tr t-foreach="d.lowest" t-as="r" t-key="r.product_id">
@@ -199,19 +199,22 @@
                             <div class="card-header"><i class="fa fa-archive me-2" title="Unsold stock"/>Unsold stock <span class="text-muted small fw-normal">(money tied up)</span></div>
                             <div class="o_sc_card_hint">From the dead-stock alerts.</div>
                             <div class="card-body p-0 pt-1">
-                                <table class="table o_sc_table">
-                                    <thead><tr><th>Product</th><th class="text-end">At stake</th><th/></tr></thead>
+                                <table class="table o_sc_table o_sc_compact">
+                                    <thead><tr><th>Product</th><th class="text-end">Tied up</th></tr></thead>
                                     <tbody>
                                         <tr t-foreach="d.dead" t-as="r" t-key="r.alert_id">
-                                            <td class="o_sc_name"><a href="#" t-on-click.prevent="() => this.open('season.cockpit.alert', r.alert_id)" t-esc="r.product"/></td>
-                                            <td class="o_sc_num" t-esc="r.at_stake"/>
-                                            <td class="text-end text-nowrap">
-                                                <button t-if="!r.discount" class="btn btn-sm btn-secondary" t-on-click="() => this.discount(r.alert_id)">
-                                                    <i class="fa fa-tag" title="Discount"/> Propose a discount</button>
-                                                <button t-else="" class="btn btn-sm btn-link" t-on-click="() => this.discount(r.alert_id)">Open <t t-esc="r.discount"/></button>
+                                            <td>
+                                                <a href="#" t-on-click.prevent="() => this.open('season.cockpit.alert', r.alert_id)" t-esc="r.product"/>
+                                                <div class="mt-2">
+                                                    <button t-if="!r.discount" class="btn btn-sm btn-secondary" t-on-click="() => this.discount(r.alert_id)">
+                                                        <i class="fa fa-tag" title="Discount"/> Propose a discount</button>
+                                                    <button t-else="" class="btn btn-sm btn-link p-0" t-on-click="() => this.discount(r.alert_id)">
+                                                        <i class="fa fa-tag" title="Discount"/> Open <t t-esc="r.discount"/></button>
+                                                </div>
                                             </td>
+                                            <td class="o_sc_num" t-esc="r.amount"/>
                                         </tr>
-                                        <tr t-if="!d.dead.length"><td colspan="3" class="text-muted">No dead stock.</td></tr>
+                                        <tr t-if="!d.dead.length"><td colspan="2" class="text-muted">No dead stock.</td></tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -222,17 +225,21 @@
                             <div class="card-header"><i class="fa fa-ban me-2" title="Stock-outs"/>Stock-outs <span class="text-muted small fw-normal">(missed sales, estimate)</span></div>
                             <div class="o_sc_card_hint" t-esc="d.missed_note"/>
                             <div class="card-body p-0 pt-1">
-                                <table class="table o_sc_table">
-                                    <thead><tr><th>Product</th><th class="text-end" title="Open days that started with no stock">Days out</th><th class="text-end">Missed sales</th><th/></tr></thead>
+                                <table class="table o_sc_table o_sc_compact">
+                                    <thead><tr><th>Product</th><th class="text-end" title="Open days that started with no stock">Days out</th><th class="text-end">Missed sales</th></tr></thead>
                                     <tbody>
                                         <tr t-foreach="d.missed" t-as="r" t-key="r.product_id">
-                                            <td class="o_sc_name" t-esc="r.product"/>
+                                            <td>
+                                                <t t-esc="r.product"/>
+                                                <div t-if="r.can_order" class="mt-2">
+                                                    <button class="btn btn-sm btn-secondary" t-on-click="() => this.order(r.product_id)">
+                                                        <i class="fa fa-shopping-cart" title="Order"/> Order</button>
+                                                </div>
+                                            </td>
                                             <td class="o_sc_num"><t t-call="season_cockpit.StatsNumber"><t t-set="text" t-value="r.out_days"/><t t-set="target" t-value="r.open"/></t></td>
                                             <td class="o_sc_num" t-att-title="r.units + ' units'"><t t-esc="r.amount"/></td>
-                                            <td class="text-end"><button t-if="r.can_order" class="btn btn-sm btn-secondary" t-on-click="() => this.order(r.product_id)">
-                                                <i class="fa fa-shopping-cart" title="Order"/> Order</button></td>
                                         </tr>
-                                        <tr t-if="!d.missed.length"><td colspan="4" class="text-muted">No stock-out that can be estimated soundly in this period.</td></tr>
+                                        <tr t-if="!d.missed.length"><td colspan="3" class="text-muted">No stock-out that can be estimated soundly in this period.</td></tr>
                                     </tbody>
                                 </table>
                             </div>

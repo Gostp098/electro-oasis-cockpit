@@ -48,6 +48,14 @@
         .o_sc_name {
             min-width: 14rem;
         }
+        // narrow cards (money lost): names wrap, action button under the name
+        &.o_sc_compact > :not(caption) > * > * {
+            padding: 0.6rem 0.75rem;
+        }
+        &.o_sc_compact td:first-child {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
         .o_sc_num {
             text-align: right;
             white-space: nowrap;

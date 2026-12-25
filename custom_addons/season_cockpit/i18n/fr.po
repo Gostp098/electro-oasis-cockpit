@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 17.0-20260930\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 14:27+0000\n"
-"PO-Revision-Date: 2026-12-24 14:27+0000\n"
+"POT-Creation-Date: 2026-12-25 11:31+0000\n"
+"PO-Revision-Date: 2026-12-25 11:31+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -437,7 +437,6 @@ msgstr "À %(pct)s %% le prix (%(price)s) serait sous le coût (%(cost)s). Chois
 #. module: season_cockpit
 #. odoo-javascript
 #: code:addons/season_cockpit/static/src/dashboard/dashboard.xml:0
-#: code:addons/season_cockpit/static/src/stats/stats.xml:0
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_alert__score_label
 #, python-format
 msgid "At stake"
@@ -935,6 +934,7 @@ msgstr "Détectée le"
 #: code:addons/season_cockpit/models/discount.py:0
 #: code:addons/season_cockpit/static/src/dashboard/dashboard.xml:0
 #: code:addons/season_cockpit/static/src/dashboard/dashboard.xml:0
+#: code:addons/season_cockpit/static/src/stats/stats.xml:0
 #: code:addons/season_cockpit/static/src/stats/stats.xml:0
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_alert__discount_id
 #: model_terms:ir.ui.view,arch_db:season_cockpit.view_discount_form
@@ -3295,6 +3295,13 @@ msgstr "Trois raisons différentes, jamais additionnées : seule la première es
 #: model:ir.model.fields.selection,name:season_cockpit.selection__season_cockpit_settings__digest_weekday__3
 msgid "Thursday"
 msgstr "Jeudi"
+
+#. module: season_cockpit
+#. odoo-javascript
+#: code:addons/season_cockpit/static/src/stats/stats.xml:0
+#, python-format
+msgid "Tied up"
+msgstr "Immobilisé"
 
 #. module: season_cockpit
 #: model:ir.model.fields,field_description:season_cockpit.field_season_cockpit_settings__digest_time
