@@ -12,3 +12,7 @@ __pycache__/
 *.zip
 # contains a hard-coded password
 electro_oasis_history/test_login.py
+
+# report material kept local
+figures/
+claude_code_prompt_ui_statistics.md
