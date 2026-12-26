@@ -236,7 +236,7 @@ class SeasonCockpitStats(models.AbstractModel):
         if categ_id:
             dead_alerts = dead_alerts.filtered(lambda a: a.product_id.id in set(product_ids))
         dead_rows = [{"alert_id": a.id, "product": a.product_id.display_name, "at_stake": a.score_label or "",
-                      "amount": a.score, "discount": a.discount_id.name if a.discount_active else ""}
+                      "amount": money(a.score), "discount": a.discount_id.name if a.discount_active else ""}
                      for a in dead_alerts]
 
         missed_rows = []
